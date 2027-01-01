@@ -40,7 +40,7 @@ const supabaseClient = window.supabaseClient;
 
 const PUBLIC_PHOTOS = [
   { file: '1.png', title: 'Fotografía 1' },
-  { file: '2.webp', title: 'Fotografía 2' },
+  { file: '2.webp', title: 'Fotografía 2'},
   { file: '3.jpg', title: 'Fotografía 3' },
   { file: '4.png', title: 'Fotografía 4' },
   { file: '5.png', title: 'Fotografía 5' },
