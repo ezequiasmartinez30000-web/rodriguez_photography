@@ -1,0 +1,14 @@
+RODRÍGUEZ PHOTOGRAPHY — SITIO MULTIPÁGINA
+
+Archivos:
+- index.html: portada
+- galeria.html: galería pública independiente
+- acceso.html: entrada del cliente con código
+- cliente.html: galería privada y descargas
+- admin.html: panel para crear galerías y generar códigos
+- styles.css / app.js / logo1.webp: estilos, lógica y logo
+
+IMPORTANTE:
+Este paquete es una DEMOSTRACIÓN FRONT-END. El panel guarda fotos y códigos en IndexedDB del navegador/dispositivo actual. Los códigos NO se comparten entre dispositivos y NO son una protección de servidor. Para un servicio real, hay que conectar backend (por ejemplo Supabase o Firebase), almacenamiento privado, reglas de acceso y autenticación del administrador antes de publicar y subir fotos de clientes.
+
+Para probar: abre index.html en un navegador moderno (preferiblemente servido desde localhost o hosting estático, no desde un visor de archivos). En admin.html crea una galería; copia el código; entra a acceso.html y pega el código.
