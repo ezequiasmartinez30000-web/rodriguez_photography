@@ -1,7 +1,7 @@
 
 /* =========================================
    RODRÍGUEZ PHOTOGRAPHY
-   Diseño principal
+   Diseño elegante, moderno y adaptable
 ========================================= */
 
 :root {
@@ -91,14 +91,13 @@ img {
   background: white;
   border-radius: 50%;
   padding: 3px;
-  animation: none !important;
-  transform: none !important;
   box-shadow: 0 0 22px rgba(216, 189, 139, .15);
-  transition: box-shadow .35s ease;
+  transition: box-shadow .35s ease, transform .35s ease;
 }
 
 .brand:hover img {
-  box-shadow: 0 0 25px rgba(216, 189, 139, .22);
+  box-shadow: 0 0 28px rgba(216, 189, 139, .3);
+  transform: scale(1.04);
 }
 
 .nav {
@@ -112,31 +111,33 @@ img {
 }
 
 .nav a {
+  position: relative;
   padding: 11px 15px;
   border: 1px solid transparent;
   border-radius: 30px;
-  transition: .25s ease;
+  transition:
+    color .3s ease,
+    background .3s ease,
+    border-color .3s ease,
+    transform .3s ease;
 }
 
 .nav a:hover {
   color: var(--gold-light);
   background: rgba(216, 189, 139, .08);
   border-color: rgba(216, 189, 139, .3);
+  transform: translateY(-2px);
+}
+
+.nav a[aria-current="page"] {
+  color: var(--gold-light);
+  background: rgba(216, 189, 139, .08);
+  border-color: rgba(216, 189, 139, .25);
 }
 
 /* =========================================
    ANIMACIONES
 ========================================= */
-
-@keyframes logoFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-11px);
-  }
-}
 
 @keyframes logoFloatSoft {
   0%, 100% {
@@ -148,22 +149,37 @@ img {
   }
 }
 
-@keyframes buttonBounce {
-  0% { transform: scale(1); }
-  35% { transform: scale(.94); }
-  70% { transform: scale(1.045); }
-  100% { transform: scale(1); }
-}
-
 @keyframes photoAppear {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(18px);
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes lightboxAppear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes imageAppear {
+  from {
+    opacity: 0;
+    transform: scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -240,23 +256,22 @@ img {
   letter-spacing: .02em;
   border-radius: 9px;
   transition:
-    transform .35s ease,
-    box-shadow .35s ease,
-    background .35s ease,
-    border-color .35s ease;
+    transform .3s ease,
+    box-shadow .3s ease,
+    background .3s ease,
+    border-color .3s ease;
   cursor: pointer;
   text-align: center;
 }
 
 .btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: 0 9px 24px rgba(216, 189, 139, .2);
   background: var(--gold-light);
 }
 
 .btn:active {
-  animation: none;
-  transform: scale(.98);
+  transform: scale(.97);
 }
 
 .btn.alt {
@@ -347,12 +362,14 @@ button:disabled {
   margin: 28px 0;
   box-shadow: 0 15px 45px rgba(0, 0, 0, .2);
   transition:
-    border-color .4s ease,
-    box-shadow .4s ease;
+    border-color .35s ease,
+    box-shadow .35s ease,
+    transform .35s ease;
 }
 
 .panel:hover {
   border-color: rgba(216, 189, 139, .32);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .27);
 }
 
 .panel h2,
@@ -370,8 +387,7 @@ button:disabled {
 }
 
 /* =========================================
-   GALERÍAS ANTERIORES
-   Se conservan para las galerías privadas
+   GALERÍAS PRIVADAS
 ========================================= */
 
 .grid {
@@ -452,8 +468,7 @@ button:disabled {
 }
 
 /* =========================================
-   NUEVA GALERÍA PÚBLICA
-   Fotografías sin recortar
+   GALERÍA PÚBLICA
 ========================================= */
 
 .public-gallery {
@@ -489,7 +504,9 @@ button:disabled {
   width: 100%;
   height: auto;
   object-fit: contain;
-  transition: transform .65s ease, filter .5s ease;
+  transition:
+    transform .65s ease,
+    filter .5s ease;
   filter: saturate(.92);
 }
 
@@ -531,10 +548,11 @@ button:disabled {
 
 /* =========================================
    VISUALIZADOR DE FOTOGRAFÍAS
+   Compatible con JavaScript: clase .open
 ========================================= */
 
 .public-lightbox {
-  display: none;
+  display: flex;
   position: fixed;
   z-index: 99999;
   inset: 0;
@@ -546,10 +564,19 @@ button:disabled {
   justify-content: center;
   background: rgba(0, 0, 0, .97);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity .28s ease,
+    visibility .28s ease;
 }
 
-.public-lightbox.active {
-  display: flex;
+.public-lightbox.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .public-lightbox-content {
@@ -573,6 +600,13 @@ button:disabled {
   object-fit: contain;
   border-radius: 3px;
   box-shadow: 0 12px 50px rgba(0, 0, 0, .5);
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-y;
+}
+
+.public-lightbox.open .public-lightbox-content img {
+  animation: imageAppear .3s ease both;
 }
 
 .public-lightbox-caption {
@@ -596,11 +630,16 @@ button:disabled {
   justify-content: center;
   align-items: center;
   border: 1px solid rgba(216, 189, 139, .3);
-  background: rgba(20, 20, 20, .8);
+  background: rgba(20, 20, 20, .85);
   color: var(--gold-light);
   cursor: pointer;
-  transition: .25s ease;
-  z-index: 2;
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    transform .25s ease;
+  z-index: 3;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .public-lightbox-close:hover,
@@ -621,6 +660,10 @@ button:disabled {
   line-height: 1;
 }
 
+.public-lightbox-close:hover {
+  transform: rotate(90deg);
+}
+
 .public-lightbox-prev,
 .public-lightbox-next {
   top: 50%;
@@ -631,12 +674,24 @@ button:disabled {
   font-size: 21px;
 }
 
+.public-lightbox-prev:hover {
+  transform: translateY(-50%) translateX(-3px);
+}
+
+.public-lightbox-next:hover {
+  transform: translateY(-50%) translateX(3px);
+}
+
 .public-lightbox-prev {
   left: 17px;
 }
 
 .public-lightbox-next {
   right: 17px;
+}
+
+.public-lightbox button[hidden] {
+  display: none !important;
 }
 
 body.lightbox-open {
@@ -721,7 +776,9 @@ body.lightbox-open {
   justify-content: space-between;
   gap: 15px;
   border-radius: 12px;
-  transition: border-color .25s, background .25s;
+  transition:
+    border-color .25s,
+    background .25s;
 }
 
 .client:hover {
@@ -781,7 +838,7 @@ body.lightbox-open {
 }
 
 /* =========================================
-   TABLET
+   TABLETS
 ========================================= */
 
 @media (max-width: 800px) {
@@ -983,26 +1040,30 @@ body.lightbox-open {
   }
 
   .public-lightbox {
-    padding: 65px 12px 30px;
+    padding: 58px 8px 25px;
+  }
+
+  .public-lightbox-content {
+    width: 100%;
   }
 
   .public-lightbox-content img {
     max-width: 100%;
-    max-height: 72vh;
-    max-height: 72dvh;
+    max-height: 75vh;
+    max-height: 75dvh;
   }
 
   .public-lightbox-close {
-    top: 12px;
-    right: 12px;
-    width: 40px;
-    height: 40px;
+    top: 10px;
+    right: 10px;
+    width: 42px;
+    height: 42px;
   }
 
   .public-lightbox-prev,
   .public-lightbox-next {
-    width: 36px;
-    height: 46px;
+    width: 38px;
+    height: 48px;
     font-size: 17px;
   }
 
@@ -1107,7 +1168,7 @@ body.lightbox-open {
 }
 
 /* =========================================
-   ACCESIBILIDAD
+   ACCESIBILIDAD Y MOVIMIENTO REDUCIDO
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
