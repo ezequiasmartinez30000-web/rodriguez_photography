@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="es">
 
@@ -18,20 +19,28 @@
 <main class="wrap">
 
   <!-- MENÚ SUPERIOR -->
-  <div class="top">
+  <header class="top">
 
     <a class="brand" href="index.html">
-      <img src="logo1.webp" alt="Logo">
+      <img src="logo1.webp" alt="Rodríguez Photography">
       <span>RODRÍGUEZ PHOTOGRAPHY</span>
     </a>
 
-    <nav class="nav">
-      <a href="galeria.html">Galería</a>
+    <nav class="nav" aria-label="Navegación principal">
+
+      <a href="index.html">Inicio</a>
+
+      <a href="galeria.html" aria-current="page">Galería</a>
+
       <a href="acceso.html">Mi galería</a>
+
       <a href="admin.html">Administrador</a>
+
+      <a href="index.html#contacto">Contacto</a>
+
     </nav>
 
-  </div>
+  </header>
 
   <!-- GALERÍA PÚBLICA -->
   <section class="section fade public-gallery">
@@ -58,8 +67,12 @@
       capturados con pasión y creatividad.
     </p>
 
-    <div class="public-grid" id="publicGrid">
-      <!-- Las fotografías se cargarán automáticamente desde GitHub. -->
+    <div
+      class="public-grid"
+      id="publicGrid"
+      aria-label="Fotografías de Rodríguez Photography"
+    >
+      <!-- Las fotografías se cargan automáticamente desde GitHub. -->
     </div>
 
   </section>
@@ -72,6 +85,7 @@
     role="dialog"
     aria-modal="true"
     aria-label="Visualizador de fotografías"
+    tabindex="-1"
   >
 
     <button
@@ -98,6 +112,7 @@
         id="publicLightboxImage"
         src=""
         alt="Fotografía ampliada"
+        draggable="false"
       >
 
       <div
