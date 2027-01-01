@@ -1,19 +1,67 @@
-
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Accede a tu galería privada de Rodríguez Photography.">
+
   <title>Acceso privado | Rodríguez Photography</title>
+
+  <!-- ICONO DE LA PESTAÑA -->
+  <link rel="icon" type="image/webp" href="logo1.webp">
+
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* INSTAGRAM EN EL MENÚ SUPERIOR */
+
+    .instagram-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      color: var(--gold);
+      border: 1px solid rgba(216,189,139,.3);
+      border-radius: 50%;
+      transition: .3s ease;
+    }
+
+    .instagram-top svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .instagram-top:hover {
+      color: var(--white);
+      border-color: var(--gold);
+      background: rgba(216,189,139,.12);
+      transform: translateY(-2px);
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .instagram-top {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <main class="wrap">
 
+    <!-- MENÚ SUPERIOR -->
     <div class="top">
+
       <a class="brand" href="index.html">
-        <img src="logo1.webp" alt="Logo">
+        <img src="logo1.webp" alt="Logo Rodríguez Photography">
         <span>RODRÍGUEZ PHOTOGRAPHY</span>
       </a>
 
@@ -24,9 +72,28 @@
         <a href="admin.html">Administrador</a>
         <a href="index.html#contacto">Contacto</a>
       </nav>
+
+      <!-- INSTAGRAM SUPERIOR -->
+      <a
+        class="instagram-top"
+        href="https://www.instagram.com/rodriguez_photography19/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram de Rodríguez Photography"
+        title="Síguenos en Instagram"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.8" r=".8" fill="currentColor"/>
+        </svg>
+      </a>
+
     </div>
 
+    <!-- ACCESO PRIVADO -->
     <section class="section fade">
+
       <div class="panel" style="max-width:520px;margin:55px auto">
 
         <div class="kicker">Acceso de clientes</div>
@@ -39,14 +106,18 @@
         </p>
 
         <form id="accessForm">
+
           <div class="field">
+
             <label for="code">CÓDIGO DE ACCESO</label>
+
             <input
               id="code"
               autocomplete="one-time-code"
               placeholder="Ej. RP-7K4M2Q"
               required
             >
+
           </div>
 
           <button class="btn" type="submit">
@@ -54,18 +125,20 @@
           </button>
 
           <p id="accessMsg" class="small muted" role="status"></p>
+
         </form>
 
       </div>
+
     </section>
 
   </main>
 
-  <!-- Conexión con Supabase -->
+  <!-- CONEXIÓN CON SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
 
-  <!-- Código de la página -->
+  <!-- CÓDIGO DE LA PÁGINA -->
   <script src="app.js"></script>
 
 </body>
