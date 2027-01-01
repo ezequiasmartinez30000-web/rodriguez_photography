@@ -1,3 +1,4 @@
+
 const $ = (s) => document.querySelector(s);
 
 // ==========================================
@@ -22,6 +23,24 @@ if ('IntersectionObserver' in window) {
 }
 
 const supabaseClient = window.supabaseClient;
+
+// ==========================================
+// FOTOGRAFÍAS DE LA GALERÍA PÚBLICA
+// ==========================================
+
+// Cuando subas tus fotografías a la carpeta "fotos-publicas"
+// de GitHub, escribe aquí sus nombres.
+//
+// Ejemplo:
+// { file: 'boda-1.jpg', title: 'Boda en la playa' },
+// { file: 'retrato-1.webp', title: 'Sesión de retratos' },
+//
+// IMPORTANTE: escribe el nombre exacto del archivo,
+// incluyendo su extensión (.jpg, .jpeg, .png o .webp).
+
+const PUBLIC_PHOTOS = [
+  // Aquí irán tus fotografías públicas.
+];
 
 // ==========================================
 // FUNCIONES AUXILIARES
@@ -337,7 +356,6 @@ if (createForm) {
     showMessage(msg, 'Preparando la galería...');
 
     try {
-      // Verificar sesión
       currentStep = 'Verificando sesión del administrador';
       showMessage(msg, currentStep + '...');
 
@@ -352,7 +370,6 @@ if (createForm) {
         );
       }
 
-      // Comprobar código
       currentStep = 'Comprobando disponibilidad del código';
       showMessage(msg, currentStep + '...');
 
@@ -373,7 +390,6 @@ if (createForm) {
         exists = !!result.data;
       }
 
-      // Crear cliente
       currentStep = 'Creando cliente en la tabla clientes';
       showMessage(msg, currentStep + '...');
 
@@ -392,7 +408,6 @@ if (createForm) {
 
       clientId = client.id;
 
-      // Crear galería
       currentStep = 'Creando galería en la tabla galerias';
       showMessage(msg, currentStep + '...');
 
@@ -415,7 +430,6 @@ if (createForm) {
 
       galleryId = gallery.id;
 
-      // Subir fotografías
       for (const file of files) {
         currentStep = 'Subiendo fotografía: ' + file.name;
         showMessage(msg, currentStep + '...');
@@ -441,7 +455,6 @@ if (createForm) {
 
         uploadedPaths.push(path);
 
-        // Registrar fotografía
         currentStep = 'Registrando fotografía en la tabla fotografias';
         showMessage(msg, currentStep + '...');
 
@@ -457,7 +470,6 @@ if (createForm) {
         if (photoError) throw photoError;
       }
 
-      // Confirmación
       showMessage(
         msg,
         `¡Galería creada correctamente!\nCódigo del cliente: ${code}`
@@ -489,7 +501,6 @@ if (createForm) {
     } catch (error) {
       console.error('Error creando galería:', error);
 
-      // Limpiar archivos subidos
       if (uploadedPaths.length) {
         const { error: storageCleanupError } =
           await supabaseClient.storage
@@ -501,7 +512,6 @@ if (createForm) {
         }
       }
 
-      // Limpiar galería creada
       if (galleryId) {
         const { error: galleryCleanupError } =
           await supabaseClient
@@ -514,7 +524,6 @@ if (createForm) {
         }
       }
 
-      // Limpiar cliente creado
       if (clientId) {
         const { error: clientCleanupError } =
           await supabaseClient
@@ -576,7 +585,6 @@ if (createForm) {
     const clientId = deleteButton.dataset.client;
 
     try {
-      // Consultar fotografías
       const { data: photos, error: readError } =
         await supabaseClient
           .from('fotografias')
@@ -589,7 +597,6 @@ if (createForm) {
         photo => photo.ruta_archivo
       );
 
-      // Eliminar archivos
       if (paths.length) {
         const { error: storageError } =
           await supabaseClient
@@ -600,7 +607,6 @@ if (createForm) {
         if (storageError) throw storageError;
       }
 
-      // Eliminar galería
       const { error: galleryError } =
         await supabaseClient
           .from('galerias')
@@ -609,7 +615,6 @@ if (createForm) {
 
       if (galleryError) throw galleryError;
 
-      // Eliminar cliente
       const { error: clientError } =
         await supabaseClient
           .from('clientes')
@@ -897,7 +902,6 @@ if (photosHost && !createForm) {
     }
   }
 
-  // Recuperar galería
   try {
     const saved = sessionStorage.getItem('rp_client_gallery');
     gallery = saved ? JSON.parse(saved) : null;
@@ -1010,7 +1014,7 @@ if (photosHost && !createForm) {
   }
 
   // ==========================================
-  // VISUALIZADOR
+  // VISUALIZADOR PRIVADO
   // ==========================================
 
   function openLightbox(index) {
@@ -1105,7 +1109,6 @@ if (photosHost && !createForm) {
     if (event.key === 'ArrowRight') nextPhoto();
   });
 
-  // Descargar desde el visualizador
   if (lightboxDownload) {
     lightboxDownload.addEventListener('click', async () => {
       const photo = gallery?.images?.[currentIndex];
@@ -1132,7 +1135,7 @@ if (photosHost && !createForm) {
   }
 
   // ==========================================
-  // MOSTRAR GALERÍA
+  // MOSTRAR GALERÍA PRIVADA
   // ==========================================
 
   if (!gallery || !Array.isArray(gallery.images)) {
@@ -1211,7 +1214,6 @@ if (photosHost && !createForm) {
         photosHost.appendChild(card);
       });
 
-      // Animaciones
       const cards = photosHost.querySelectorAll('.photo-card');
 
       if ('IntersectionObserver' in window) {
@@ -1274,4 +1276,216 @@ if (photosHost && !createForm) {
       }
     }
   }
+}
+
+// ==========================================
+// GALERÍA PÚBLICA DE RODRÍGUEZ PHOTOGRAPHY
+// ==========================================
+
+const publicGrid = $('#publicGrid');
+
+if (publicGrid) {
+  const publicLightbox = $('#publicLightbox');
+  const publicLightboxImage = $('#publicLightboxImage');
+  const publicLightboxClose = $('#publicLightboxClose');
+  const publicLightboxPrev = $('#publicLightboxPrev');
+  const publicLightboxNext = $('#publicLightboxNext');
+  const publicLightboxCaption = $('#publicLightboxCaption');
+  const publicLightboxCounter = $('#publicLightboxCounter');
+
+  let publicCurrentIndex = 0;
+
+  // Crear ruta de la fotografía.
+  // Las imágenes se encuentran dentro de "fotos-publicas".
+
+  function getPublicPhotoUrl(filename) {
+    return 'fotos-publicas/' + encodeURIComponent(filename);
+  }
+
+  // Abrir fotografía grande.
+
+  function openPublicLightbox(index) {
+    if (
+      !publicLightbox ||
+      !publicLightboxImage ||
+      !PUBLIC_PHOTOS.length
+    ) {
+      return;
+    }
+
+    publicCurrentIndex = index;
+
+    const photo = PUBLIC_PHOTOS[publicCurrentIndex];
+
+    publicLightboxImage.src = getPublicPhotoUrl(photo.file);
+    publicLightboxImage.alt = photo.title || 'Fotografía de Rodríguez Photography';
+
+    if (publicLightboxCaption) {
+      publicLightboxCaption.textContent = photo.title || '';
+    }
+
+    if (publicLightboxCounter) {
+      publicLightboxCounter.textContent =
+        `${publicCurrentIndex + 1} / ${PUBLIC_PHOTOS.length}`;
+    }
+
+    if (publicLightboxPrev) {
+      publicLightboxPrev.hidden = PUBLIC_PHOTOS.length <= 1;
+    }
+
+    if (publicLightboxNext) {
+      publicLightboxNext.hidden = PUBLIC_PHOTOS.length <= 1;
+    }
+
+    publicLightbox.classList.add('open');
+    publicLightbox.setAttribute('aria-hidden', 'false');
+
+    document.body.style.overflow = 'hidden';
+  }
+
+  // Cerrar visualizador público.
+
+  function closePublicLightbox() {
+    if (!publicLightbox) return;
+
+    publicLightbox.classList.remove('open');
+    publicLightbox.setAttribute('aria-hidden', 'true');
+
+    if (publicLightboxImage) {
+      publicLightboxImage.src = '';
+    }
+
+    document.body.style.overflow = '';
+  }
+
+  // Fotografía anterior.
+
+  function previousPublicPhoto() {
+    if (PUBLIC_PHOTOS.length <= 1) return;
+
+    publicCurrentIndex =
+      (publicCurrentIndex - 1 + PUBLIC_PHOTOS.length) %
+      PUBLIC_PHOTOS.length;
+
+    openPublicLightbox(publicCurrentIndex);
+  }
+
+  // Fotografía siguiente.
+
+  function nextPublicPhoto() {
+    if (PUBLIC_PHOTOS.length <= 1) return;
+
+    publicCurrentIndex =
+      (publicCurrentIndex + 1) % PUBLIC_PHOTOS.length;
+
+    openPublicLightbox(publicCurrentIndex);
+  }
+
+  // Eventos del visualizador.
+
+  publicLightboxClose?.addEventListener(
+    'click',
+    closePublicLightbox
+  );
+
+  publicLightboxPrev?.addEventListener(
+    'click',
+    previousPublicPhoto
+  );
+
+  publicLightboxNext?.addEventListener(
+    'click',
+    nextPublicPhoto
+  );
+
+  publicLightbox?.addEventListener('click', (event) => {
+    if (event.target === publicLightbox) {
+      closePublicLightbox();
+    }
+  });
+
+  // Teclado: Escape, flecha izquierda y flecha derecha.
+
+  document.addEventListener('keydown', (event) => {
+    if (!publicLightbox?.classList.contains('open')) return;
+
+    if (event.key === 'Escape') {
+      closePublicLightbox();
+    }
+
+    if (event.key === 'ArrowLeft') {
+      previousPublicPhoto();
+    }
+
+    if (event.key === 'ArrowRight') {
+      nextPublicPhoto();
+    }
+  });
+
+  // ==========================================
+  // MOSTRAR FOTOGRAFÍAS PÚBLICAS
+  // ==========================================
+
+  function renderPublicGallery() {
+    publicGrid.innerHTML = '';
+
+    if (!PUBLIC_PHOTOS.length) {
+      const empty = document.createElement('div');
+
+      empty.className = 'public-empty';
+      empty.textContent =
+        'Próximamente encontrarás aquí una selección de nuestros mejores trabajos.';
+
+      publicGrid.appendChild(empty);
+      return;
+    }
+
+    PUBLIC_PHOTOS.forEach((photo, index) => {
+      const card = document.createElement('button');
+
+      card.type = 'button';
+      card.className = 'public-photo';
+      card.setAttribute(
+        'aria-label',
+        'Ver fotografía ' + (photo.title || (index + 1))
+      );
+
+      const image = document.createElement('img');
+
+      image.src = getPublicPhotoUrl(photo.file);
+      image.alt = photo.title || 'Fotografía de Rodríguez Photography';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+
+      const caption = document.createElement('span');
+
+      caption.className = 'public-photo-caption';
+      caption.textContent = photo.title || '';
+
+      card.appendChild(image);
+
+      if (photo.title) {
+        card.appendChild(caption);
+      }
+
+      card.addEventListener('click', () => {
+        openPublicLightbox(index);
+      });
+
+      image.addEventListener('error', () => {
+        card.classList.add('photo-error');
+
+        image.alt = 'No se pudo cargar esta fotografía';
+
+        if (!caption.textContent) {
+          caption.textContent = 'No se pudo cargar la fotografía';
+          card.appendChild(caption);
+        }
+      });
+
+      publicGrid.appendChild(card);
+    });
+  }
+
+  renderPublicGallery();
 }
