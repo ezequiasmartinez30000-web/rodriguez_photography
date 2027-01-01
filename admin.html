@@ -1,1 +1,71 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel administrador | Rodríguez Photography</title><link rel="stylesheet" href="styles.css"></head><body><main class="wrap"><div class="top"><a class="brand" href="index.html"><img src="logo1.webp" alt="Logo"><span>RODRÍGUEZ PHOTOGRAPHY</span></a><nav class="nav"><a href="galeria.html">Galería</a><a href="acceso.html">Mi galería</a><a href="admin.html">Administrador</a></nav></div><section class="section fade"><div class="kicker">Área de gestión</div><h1 style="font-size:34px">Administrador</h1><div class="notice"><strong>Prototipo local:</strong> esta versión guarda galerías en el navegador y en este dispositivo. Para que los clientes puedan entrar desde sus propios teléfonos o computadoras, hace falta conectar una base de datos/almacenamiento y autenticación en un servidor. No uses este panel local para entregar galerías reales todavía.</div><div class="panel"><h2>Crear galería de cliente</h2><form id="createForm"><div class="field"><label for="clientName">NOMBRE DEL CLIENTE O EVENTO</label><input id="clientName" required placeholder="Ej. María y José — Boda"></div><div class="field"><label for="clientPhotos">SELECCIONAR FOTOGRAFÍAS</label><input id="clientPhotos" type="file" accept="image/*" multiple required></div><p class="small muted">Puedes seleccionar varias imágenes. El navegador las guardará localmente para esta demostración.</p><button class="btn" type="submit">Crear galería y generar código</button><p id="createMsg" class="small muted" role="status"></p></form></div><div class="sectionhead"><div><div class="kicker">Galerías guardadas en este navegador</div><h2>Clientes</h2></div></div><div id="clientList" class="clientlist"></div></section></main><script src="app.js"></script></body></html>
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panel administrador | Rodríguez Photography</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <a class="brand" href="index.html">
+        <img src="logo1.webp" alt="Logo">
+        <span>RODRÍGUEZ PHOTOGRAPHY</span>
+      </a>
+      <nav class="nav">
+        <a href="galeria.html">Galería</a>
+        <a href="acceso.html">Mi galería</a>
+        <a href="admin.html">Administrador</a>
+      </nav>
+    </div>
+
+    <section class="section fade">
+      <div class="kicker">Área de gestión</div>
+      <h1 style="font-size:34px">Administrador</h1>
+
+      <div class="notice">
+        <strong>Conexión en preparación:</strong>
+        Estamos preparando el almacenamiento seguro de las galerías
+        para que tus clientes puedan acceder desde cualquier dispositivo.
+      </div>
+
+      <div class="panel">
+        <h2>Crear galería de cliente</h2>
+        <form id="createForm">
+          <div class="field">
+            <label for="clientName">NOMBRE DEL CLIENTE O EVENTO</label>
+            <input id="clientName" required placeholder="Ej. María y José — Boda">
+          </div>
+
+          <div class="field">
+            <label for="clientPhotos">SELECCIONAR FOTOGRAFÍAS</label>
+            <input id="clientPhotos" type="file" accept="image/*" multiple required>
+          </div>
+
+          <p class="small muted">
+            Las fotografías se guardarán en el almacenamiento privado cuando terminemos la conexión.
+          </p>
+
+          <button class="btn" type="submit">Crear galería y generar código</button>
+          <p id="createMsg" class="small muted" role="status"></p>
+        </form>
+      </div>
+
+      <div class="sectionhead">
+        <div>
+          <div class="kicker">Galerías de clientes</div>
+          <h2>Clientes</h2>
+        </div>
+      </div>
+
+      <div id="clientList" class="clientlist"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
