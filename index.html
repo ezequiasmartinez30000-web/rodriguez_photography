@@ -1,4 +1,4 @@
-
+```html
 <!doctype html>
 <html lang="es">
 <head>
@@ -7,6 +7,10 @@
   <meta name="theme-color" content="#090909">
   <meta name="description" content="Rodríguez Photography. Fotografía profesional, historias, emociones y recuerdos inolvidables.">
   <title>Rodríguez Photography</title>
+
+  <!-- ICONO DE LA PESTAÑA DEL NAVEGADOR -->
+  <link rel="icon" type="image/webp" href="logo1.webp">
+
   <link rel="stylesheet" href="styles.css">
 
   <style>
@@ -176,6 +180,38 @@
       transform: rotate(-8deg) scale(1.12);
     }
 
+    /* INSTAGRAM EN EL MENÚ SUPERIOR */
+
+    .instagram-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      color: var(--gold);
+      border: 1px solid rgba(216,189,139,.3);
+      border-radius: 50%;
+      transition: .3s ease;
+    }
+
+    .instagram-top svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .instagram-top:hover {
+      color: var(--white);
+      border-color: var(--gold);
+      background: rgba(216,189,139,.12);
+      transform: translateY(-2px);
+    }
+
     .contact-social {
       display: flex;
       align-items: center;
@@ -208,6 +244,7 @@
       .brand img,
       .instagram-icon,
       .instagram-link,
+      .instagram-top,
       .hero .actions .btn {
         transition: none;
       }
@@ -233,6 +270,22 @@
       <a href="admin.html">Administrador</a>
       <a href="#contacto">Contacto</a>
     </nav>
+
+    <!-- INSTAGRAM SUPERIOR -->
+    <a
+      class="instagram-top"
+      href="https://www.instagram.com/rodriguez_photography19/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Instagram de Rodríguez Photography"
+      title="Síguenos en Instagram"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.8" r=".8" fill="currentColor"/>
+      </svg>
+    </a>
 
   </div>
 
@@ -429,3 +482,4 @@
 <script src="app.js"></script>
 </body>
 </html>
+```
