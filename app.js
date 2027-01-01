@@ -39,14 +39,14 @@ const supabaseClient = window.supabaseClient;
 // incluyendo su extensión (.jpg, .jpeg, .png o .webp).
 
 const PUBLIC_PHOTOS = [
-  { file: '1.jpg', title: 'Fotografía 1' },
-  { file: '2.jpg', title: 'Fotografía 2' },
-  { file: '3.jpg', title: 'Fotografía 3' },
-  { file: '4.jpg', title: 'Fotografía 4' },
-  { file: '5.jpg', title: 'Fotografía 5' },
-  { file: '6.jpg', title: 'Fotografía 6' },
-  { file: '7.jpg', title: 'Fotografía 7' },
-  { file: '8.jpg', title: 'Fotografía 8' },
+  { file: '1.jpg', title: '' },
+  { file: '2.jpg', title: '' },
+  { file: '3.jpg', title: '' },
+  { file: '4.jpg', title: '' },
+  { file: '5.jpg', title: '' },
+  { file: '6.jpg', title: '' },
+  { file: '7.jpg', title: '' },
+  { file: '8.jpg', title: '' },
 ];
 
 // ==========================================
