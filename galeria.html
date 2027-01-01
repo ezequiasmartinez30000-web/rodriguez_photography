@@ -1,7 +1,139 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Galería | Rodríguez Photography</title><link rel="stylesheet" href="styles.css"></head><body><main class="wrap"><div class="top"><a class="brand" href="index.html"><img src="logo1.webp" alt="Logo"><span>RODRÍGUEZ PHOTOGRAPHY</span></a><nav class="nav"><a href="galeria.html">Galería</a><a href="acceso.html">Mi galería</a><a href="admin.html">Administrador</a></nav></div><section class="section fade"><div class="sectionhead"><div><div class="kicker">Una selección de momentos</div><h2>Galería pública</h2></div><span class="small muted">Inspiración · Portafolio</span></div><p class="muted small">Una muestra de estilos y momentos. Las galerías privadas de cada cliente están protegidas por código.</p><div class="grid" id="publicGrid">
-<div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85" alt="Retrato"><span>Retratos</span></div>
-<div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85" alt="Celebración"><span>Celebraciones</span></div>
-<div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85" alt="Editorial"><span>Editorial</span></div>
-<div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85" alt="Boda"><span>Bodas</span></div>
-<div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85" alt="Paisaje"><span>Paisajes</span></div>
-<div class="tile"><img loading="lazy" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85" alt="Retrato masculino"><span>Retratos</span></div></div></section><footer class="footer">© <span class="year"></span> RODRÍGUEZ PHOTOGRAPHY</footer></main><script src="app.js"></script></body></html>
+
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Galería pública de Rodríguez Photography. Una selección de fotografías y momentos especiales.">
+
+  <title>Galería | Rodríguez Photography</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<main class="wrap">
+
+  <!-- MENÚ SUPERIOR -->
+  <div class="top">
+
+    <a class="brand" href="index.html">
+      <img src="logo1.webp" alt="Logo">
+      <span>RODRÍGUEZ PHOTOGRAPHY</span>
+    </a>
+
+    <nav class="nav">
+      <a href="galeria.html">Galería</a>
+      <a href="acceso.html">Mi galería</a>
+      <a href="admin.html">Administrador</a>
+    </nav>
+
+  </div>
+
+  <!-- GALERÍA PÚBLICA -->
+  <section class="section fade public-gallery">
+
+    <div class="sectionhead">
+
+      <div>
+        <div class="kicker">
+          Una selección de momentos
+        </div>
+
+        <h2>Galería pública</h2>
+      </div>
+
+      <span class="small muted">
+        Inspiración · Portafolio
+      </span>
+
+    </div>
+
+    <p class="muted small">
+      Cada fotografía cuenta una historia.
+      Explora nuestro trabajo y descubre momentos
+      capturados con pasión y creatividad.
+    </p>
+
+    <div class="public-grid" id="publicGrid">
+      <!-- Las fotografías se cargarán automáticamente desde GitHub. -->
+    </div>
+
+  </section>
+
+  <!-- VISUALIZADOR DE FOTOGRAFÍAS -->
+  <div
+    class="public-lightbox"
+    id="publicLightbox"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visualizador de fotografías"
+  >
+
+    <button
+      class="public-lightbox-close"
+      id="publicLightboxClose"
+      type="button"
+      aria-label="Cerrar fotografía"
+    >
+      &times;
+    </button>
+
+    <button
+      class="public-lightbox-prev"
+      id="publicLightboxPrev"
+      type="button"
+      aria-label="Fotografía anterior"
+    >
+      &#10094;
+    </button>
+
+    <div class="public-lightbox-content">
+
+      <img
+        id="publicLightboxImage"
+        src=""
+        alt="Fotografía ampliada"
+      >
+
+      <div
+        class="public-lightbox-caption"
+        id="publicLightboxCaption"
+      ></div>
+
+      <div
+        class="public-lightbox-counter"
+        id="publicLightboxCounter"
+      ></div>
+
+    </div>
+
+    <button
+      class="public-lightbox-next"
+      id="publicLightboxNext"
+      type="button"
+      aria-label="Fotografía siguiente"
+    >
+      &#10095;
+    </button>
+
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="footer">
+
+    © <span class="year"></span>
+    RODRÍGUEZ PHOTOGRAPHY · CADA INSTANTE CUENTA.
+
+  </footer>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>
