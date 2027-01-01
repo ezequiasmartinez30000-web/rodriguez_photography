@@ -40,6 +40,10 @@ const supabaseClient = window.supabaseClient;
 
 const PUBLIC_PHOTOS = [
   // Aquí irán tus fotografías públicas.
+  '1.png',
+  '2.webp',
+  '3.jpg',
+  '4.png',
 ];
 
 // ==========================================
