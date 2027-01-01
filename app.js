@@ -39,11 +39,10 @@ const supabaseClient = window.supabaseClient;
 // incluyendo su extensión (.jpg, .jpeg, .png o .webp).
 
 const PUBLIC_PHOTOS = [
-  // Aquí irán tus fotografías públicas.
-  '1.png',
-  '2.webp',
-  '3.jpg',
-  '4.png',
+  { file: '1.png', title: 'Fotografía 1' },
+  { file: '2.webp', title: 'Fotografía 2' },
+  { file: '3.jpg', title: 'Fotografía 3' },
+  { file: '4.png', title: 'Fotografía 4' },
 ];
 
 // ==========================================
