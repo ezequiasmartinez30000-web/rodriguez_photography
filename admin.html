@@ -4,16 +4,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Panel administrador | Rodríguez Photography</title>
+  <meta name="theme-color" content="#090909">
+  <title>Administrador | Rodríguez Photography</title>
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .admin-header {
+      margin: 25px 0 30px;
+    }
+
+    .admin-header h1 {
+      font-size: clamp(30px, 5vw, 43px);
+      letter-spacing: -.045em;
+      margin: 8px 0;
+    }
+
+    .admin-header p {
+      color: #a5a19a;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .admin-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(216,189,139,.07);
+      border: 1px solid rgba(216,189,139,.25);
+      border-radius: 12px;
+      margin: 20px 0;
+      color: #eddbb8;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .admin-status .status-dot {
+      width: 9px;
+      height: 9px;
+      background: #75c995;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(117,201,149,.5);
+    }
+
+    .admin-panel {
+      padding: 30px;
+      margin: 25px 0;
+    }
+
+    .admin-panel h2 {
+      font-size: 23px;
+      margin-bottom: 8px;
+    }
+
+    .admin-panel .panel-description {
+      color: #a5a19a;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    .admin-panel input[type="file"] {
+      min-height: auto;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .admin-panel input[type="file"]::file-selector-button {
+      background: #d8bd8b;
+      color: #17130d;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 13px;
+      margin-right: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-submit {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .admin-list-heading {
+      margin: 42px 0 20px;
+    }
+
+    .admin-list-heading h2 {
+      margin: 6px 0;
+      font-size: 27px;
+    }
+
+    #createMsg {
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    #clientList {
+      padding-bottom: 30px;
+    }
+
+    @media(max-width:520px) {
+      .admin-header {
+        margin: 23px 0;
+      }
+
+      .admin-header h1 {
+        font-size: 34px !important;
+      }
+
+      .admin-panel {
+        padding: 21px 16px;
+        border-radius: 14px;
+      }
+
+      .admin-panel h2 {
+        font-size: 21px;
+      }
+
+      .admin-submit {
+        min-height: 56px;
+        padding: 14px 10px;
+        font-size: 13px;
+      }
+
+      .admin-status {
+        align-items: flex-start;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <main class="wrap">
+
     <div class="top">
       <a class="brand" href="index.html">
-        <img src="logo1.webp" alt="Logo">
+        <img src="logo1.webp" alt="Logo Rodríguez Photography">
         <span>RODRÍGUEZ PHOTOGRAPHY</span>
       </a>
+
       <nav class="nav">
         <a href="galeria.html">Galería</a>
         <a href="acceso.html">Mi galería</a>
@@ -22,50 +155,101 @@
     </div>
 
     <section class="section fade">
-      <div class="kicker">Área de gestión</div>
-      <h1 style="font-size:34px">Administrador</h1>
 
-      <div class="notice">
-        <strong>Conexión en preparación:</strong>
-        Estamos preparando el almacenamiento seguro de las galerías
-        para que tus clientes puedan acceder desde cualquier dispositivo.
+      <header class="admin-header">
+        <div class="kicker">Área privada de gestión</div>
+        <h1>Panel de administrador</h1>
+        <p>
+          Gestiona tus clientes, crea galerías privadas y comparte
+          sus fotografías de forma segura.
+        </p>
+      </header>
+
+      <div class="admin-status">
+        <span class="status-dot"></span>
+        <span>
+          <strong>Almacenamiento conectado.</strong>
+          Las galerías y fotografías se gestionan mediante el sistema privado.
+        </span>
       </div>
 
-      <div class="panel">
+      <div class="panel admin-panel">
+
+        <div class="kicker">Nueva galería</div>
         <h2>Crear galería de cliente</h2>
+
+        <p class="panel-description">
+          Introduce el nombre del cliente o evento y selecciona
+          las fotografías que deseas compartir.
+        </p>
+
         <form id="createForm">
+
           <div class="field">
-            <label for="clientName">NOMBRE DEL CLIENTE O EVENTO</label>
-            <input id="clientName" required placeholder="Ej. María y José — Boda">
+            <label for="clientName">
+              NOMBRE DEL CLIENTE O EVENTO
+            </label>
+
+            <input
+              id="clientName"
+              type="text"
+              required
+              placeholder="Ej. María y José — Boda"
+              autocomplete="off"
+            >
           </div>
 
           <div class="field">
-            <label for="clientPhotos">SELECCIONAR FOTOGRAFÍAS</label>
-            <input id="clientPhotos" type="file" accept="image/*" multiple required>
+            <label for="clientPhotos">
+              FOTOGRAFÍAS DE LA GALERÍA
+            </label>
+
+            <input
+              id="clientPhotos"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              required
+            >
           </div>
 
           <p class="small muted">
-            Las fotografías se guardarán en el almacenamiento privado cuando terminemos la conexión.
+            Puedes seleccionar varias fotografías. Se almacenarán
+            en tu espacio privado.
           </p>
 
-          <button class="btn" type="submit">Crear galería y generar código</button>
+          <button class="btn admin-submit" type="submit">
+            Crear galería y generar código
+          </button>
+
           <p id="createMsg" class="small muted" role="status"></p>
+
         </form>
       </div>
 
-      <div class="sectionhead">
-        <div>
-          <div class="kicker">Galerías de clientes</div>
-          <h2>Clientes</h2>
-        </div>
+      <div class="admin-list-heading">
+        <div class="kicker">Tu colección de clientes</div>
+        <h2>Galerías creadas</h2>
+        <p class="muted small">
+          Consulta y administra las galerías que has creado.
+        </p>
       </div>
 
       <div id="clientList" class="clientlist"></div>
+
     </section>
+
+    <footer class="footer">
+      © <span class="year"></span>
+      RODRÍGUEZ PHOTOGRAPHY · PANEL PRIVADO
+    </footer>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="app.js"></script>
+
 </body>
 </html>
+
