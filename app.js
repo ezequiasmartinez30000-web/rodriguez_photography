@@ -1,7 +1,9 @@
-
 const $ = (s) => document.querySelector(s);
 
-// Animaciones y año del sitio
+// ==========================================
+// CONFIGURACIÓN GENERAL
+// ==========================================
+
 document.querySelectorAll('.year').forEach((e) => {
   e.textContent = new Date().getFullYear();
 });
@@ -19,12 +21,14 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('.fade').forEach((e) => observer.observe(e));
 }
 
-// Comprobar conexión con Supabase
 const supabaseClient = window.supabaseClient;
 
-// Funciones auxiliares
+// ==========================================
+// FUNCIONES AUXILIARES
+// ==========================================
+
 function safe(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
@@ -47,65 +51,110 @@ if (createForm) {
   const host = $('#clientList');
   const msg = $('#createMsg');
   const section = createForm.closest('.panel');
-  const sectionHead = document.querySelector('.sectionhead');
-  const notice = document.querySelector('.notice');
 
+  // Esta es la clase correcta de tu admin.html
+  const sectionHead = document.querySelector('.admin-list-heading');
+
+  let currentAdminId = null;
+  let checkingSession = false;
+
+  // Ocultar el contenido administrativo inicialmente
   if (section) section.hidden = true;
   if (sectionHead) sectionHead.hidden = true;
   if (host) host.hidden = true;
 
+  // ==========================================
+  // FORMULARIO DE INICIO DE SESIÓN
+  // ==========================================
+
   const loginBox = document.createElement('div');
-  loginBox.className = 'panel';
+
+  loginBox.className = 'panel admin-panel';
   loginBox.style.maxWidth = '520px';
   loginBox.style.margin = '25px auto';
 
   loginBox.innerHTML = `
+    <div class="kicker">Área privada</div>
+
     <h2>Acceso de administrador</h2>
+
+    <p class="panel-description">
+      Inicia sesión para gestionar tus galerías.
+    </p>
+
     <form id="adminLogin">
+
       <div class="field">
         <label for="adminEmail">CORREO ELECTRÓNICO</label>
-        <input id="adminEmail" type="email" required
-          placeholder="Tu correo de administrador">
+
+        <input
+          id="adminEmail"
+          type="email"
+          required
+          autocomplete="username"
+          placeholder="Tu correo de administrador"
+        >
       </div>
+
       <div class="field">
         <label for="adminPassword">CONTRASEÑA</label>
-        <input id="adminPassword" type="password" required
-          placeholder="Tu contraseña">
+
+        <input
+          id="adminPassword"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Tu contraseña"
+        >
       </div>
-      <button class="btn" type="submit">Iniciar sesión</button>
+
+      <button class="btn admin-submit" type="submit">
+        Iniciar sesión
+      </button>
+
       <p id="loginMsg" class="small muted" role="status"></p>
+
     </form>
   `;
 
-  if (notice) notice.insertAdjacentElement('afterend', loginBox);
-  else createForm.parentElement.insertBefore(loginBox, createForm);
-
-  if (notice) {
-    notice.innerHTML =
-      '<strong>Panel privado:</strong> inicia sesión para gestionar tus galerías.';
+  // IMPORTANTE:
+  // El login se inserta fuera del panel que se oculta.
+  if (section && section.parentElement) {
+    section.parentElement.insertBefore(loginBox, section);
+  } else {
+    createForm.parentElement.insertBefore(loginBox, createForm);
   }
 
   const loginForm = $('#adminLogin');
   const loginMsg = $('#loginMsg');
 
+  // Mostrar u ocultar el panel
   function showPanel(visible) {
     loginBox.hidden = visible;
+
     if (section) section.hidden = !visible;
     if (sectionHead) sectionHead.hidden = !visible;
     if (host) host.hidden = !visible;
   }
 
+  // Generar código de galería
   function makeCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const values = new Uint32Array(6);
+
     crypto.getRandomValues(values);
+
     return 'RP-' + Array.from(values, n =>
       chars[n % chars.length]
     ).join('');
   }
 
+  // ==========================================
+  // CARGAR GALERÍAS
+  // ==========================================
+
   async function loadGalleries() {
-    if (!host) return;
+    if (!host || !supabaseClient) return;
 
     host.innerHTML = '<p class="muted">Cargando galerías...</p>';
 
@@ -123,104 +172,195 @@ if (createForm) {
       .order('created_at', { ascending: false });
 
     if (error) {
-      host.textContent = 'No se pudieron cargar las galerías: ' + error.message;
+      host.textContent =
+        'No se pudieron cargar las galerías: ' + error.message;
+
       return;
     }
 
     if (!data || !data.length) {
-      host.innerHTML = '<div class="empty">Todavía no has creado galerías.</div>';
+      host.innerHTML =
+        '<div class="empty">Todavía no has creado galerías.</div>';
+
       return;
     }
 
     host.innerHTML = data.map(client => {
       const gallery = client.galerias?.[0];
+
       if (!gallery) return '';
 
       const count = gallery.fotografias?.length || 0;
 
       return `
         <div class="client">
+
           <div>
             <strong>${safe(client.nombre)}</strong>
-            <small>${count} fotos · Código: <b>${safe(gallery.codigo)}</b></small>
+
+            <small>
+              ${count} fotos · Código:
+              <b>${safe(gallery.codigo)}</b>
+            </small>
           </div>
+
           <div class="row">
-            <button class="btn alt copy" type="button"
-              data-code="${safe(gallery.codigo)}">Copiar código</button>
-            <button class="btn alt delete" type="button"
+
+            <button
+              class="btn alt copy"
+              type="button"
+              data-code="${safe(gallery.codigo)}"
+            >
+              Copiar código
+            </button>
+
+            <button
+              class="btn alt delete"
+              type="button"
               data-client="${safe(client.id)}"
-              data-gallery="${safe(gallery.id)}">Eliminar</button>
+              data-gallery="${safe(gallery.id)}"
+            >
+              Eliminar
+            </button>
+
           </div>
+
         </div>
       `;
     }).join('');
   }
 
-  // Inicio de sesión
+  // ==========================================
+  // INICIAR SESIÓN
+  // ==========================================
+
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     if (!supabaseClient) {
-      showMessage(loginMsg, 'No se encontró la conexión con Supabase. Revisa supabase.js.');
+      showMessage(
+        loginMsg,
+        'No se encontró la conexión con Supabase. Revisa supabase.js.'
+      );
+
       return;
     }
 
     const email = $('#adminEmail').value.trim();
     const password = $('#adminPassword').value;
+    const button = loginForm.querySelector('button[type="submit"]');
+
+    button.disabled = true;
 
     showMessage(loginMsg, 'Comprobando acceso...');
 
-    const { error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
-    if (error) {
-      showMessage(loginMsg, 'No se pudo iniciar sesión. Revisa el correo y la contraseña.');
-      return;
+      if (error) throw error;
+
+      if (!data?.user) {
+        throw new Error('No se encontró un usuario válido.');
+      }
+
+      currentAdminId = data.user.id;
+
+      showMessage(loginMsg, '');
+
+      showPanel(true);
+
+      await loadGalleries();
+
+    } catch (error) {
+      console.error('Error de inicio de sesión:', error);
+
+      showMessage(
+        loginMsg,
+        'No se pudo iniciar sesión. Revisa el correo y la contraseña.'
+      );
+
+    } finally {
+      button.disabled = false;
     }
-
-    showMessage(loginMsg, '');
-    showPanel(true);
-    await loadGalleries();
   });
 
-  // Crear galería y subir fotografías
+  // ==========================================
+  // CREAR GALERÍA
+  // ==========================================
+
   createForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const files = Array.from($('#clientPhotos').files || []);
+    if (!supabaseClient) {
+      showMessage(msg, 'No se encontró la conexión con Supabase.');
+      return;
+    }
+
+    const files = Array.from(
+      $('#clientPhotos').files || []
+    );
+
     const name = $('#clientName').value.trim();
 
-    if (!name || !files.length) return;
+    if (!name || !files.length) {
+      showMessage(
+        msg,
+        'Escribe el nombre y selecciona al menos una fotografía.'
+      );
+
+      return;
+    }
 
     if (files.some(file => file.size > 20 * 1024 * 1024)) {
-      showMessage(msg, 'Cada fotografía debe pesar menos de 20 MB.');
+      showMessage(
+        msg,
+        'Cada fotografía debe pesar menos de 20 MB.'
+      );
+
       return;
     }
 
     if (files.some(file =>
       !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
     )) {
-      showMessage(msg, 'Solo se permiten fotografías JPG, PNG o WEBP.');
+      showMessage(
+        msg,
+        'Solo se permiten fotografías JPG, PNG o WEBP.'
+      );
+
       return;
     }
 
     const button = createForm.querySelector('button[type="submit"]');
+
     button.disabled = true;
-    showMessage(msg, 'Creando galería y subiendo fotografías. Espera...');
+
+    showMessage(
+      msg,
+      'Creando galería y subiendo fotografías. Espera...'
+    );
 
     let clientId = null;
     let galleryId = null;
+
     const uploadedPaths = [];
 
     try {
-      const { data: sessionData } = await supabaseClient.auth.getSession();
+      // Verificar sesión real
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
 
-      if (!sessionData.session) {
-        throw new Error('Tu sesión ha caducado. Inicia sesión nuevamente.');
+      if (userError || !userData?.user) {
+        throw new Error(
+          'Tu sesión no es válida. Inicia sesión nuevamente.'
+        );
       }
 
+      // Generar código único
       let code;
       let exists = true;
 
@@ -234,78 +374,107 @@ if (createForm) {
           .maybeSingle();
 
         if (result.error) throw result.error;
+
         exists = !!result.data;
       }
 
-      const { data: client, error: clientError } = await supabaseClient
-        .from('clientes')
-        .insert({ nombre: name })
-        .select()
-        .single();
+      // Crear cliente
+      const { data: client, error: clientError } =
+        await supabaseClient
+          .from('clientes')
+          .insert({ nombre: name })
+          .select()
+          .single();
 
       if (clientError) throw clientError;
+
       clientId = client.id;
 
-      const { data: gallery, error: galleryError } = await supabaseClient
-        .from('galerias')
-        .insert({
-          cliente_id: clientId,
-          codigo: code,
-          activa: true
-        })
-        .select()
-        .single();
+      // Crear galería
+      const { data: gallery, error: galleryError } =
+        await supabaseClient
+          .from('galerias')
+          .insert({
+            cliente_id: clientId,
+            codigo: code,
+            activa: true
+          })
+          .select()
+          .single();
 
       if (galleryError) throw galleryError;
+
       galleryId = gallery.id;
 
+      // Subir fotografías
       for (const file of files) {
-        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const path = `${code}/${crypto.randomUUID()}-${cleanName}`;
+        const cleanName = file.name.replace(
+          /[^a-zA-Z0-9._-]/g,
+          '_'
+        );
 
-        const { error: uploadError } = await supabaseClient
-          .storage
-          .from('galerias-clientes')
-          .upload(path, file, {
-            contentType: file.type,
-            upsert: false
-          });
+        const path =
+          `${code}/${crypto.randomUUID()}-${cleanName}`;
+
+        const { error: uploadError } =
+          await supabaseClient
+            .storage
+            .from('galerias-clientes')
+            .upload(path, file, {
+              contentType: file.type,
+              upsert: false
+            });
 
         if (uploadError) throw uploadError;
+
         uploadedPaths.push(path);
 
-        const { error: photoError } = await supabaseClient
-          .from('fotografias')
-          .insert({
-            galeria_id: galleryId,
-            nombre_archivo: file.name,
-            ruta_archivo: path
-          });
+        // Registrar fotografía
+        const { error: photoError } =
+          await supabaseClient
+            .from('fotografias')
+            .insert({
+              galeria_id: galleryId,
+              nombre_archivo: file.name,
+              ruta_archivo: path
+            });
 
         if (photoError) throw photoError;
       }
 
-      showMessage(msg, `¡Galería creada! Código del cliente: ${code}`);
+      // Confirmación
+      showMessage(
+        msg,
+        `¡Galería creada! Código del cliente: ${code}`
+      );
 
       const copyButton = document.createElement('button');
+
       copyButton.type = 'button';
       copyButton.className = 'btn alt';
       copyButton.textContent = 'Copiar código';
+      copyButton.style.marginLeft = '8px';
 
       copyButton.onclick = async () => {
-        await navigator.clipboard.writeText(code);
-        copyButton.textContent = '¡Copiado!';
+        try {
+          await navigator.clipboard.writeText(code);
+          copyButton.textContent = '¡Copiado!';
+        } catch {
+          showMessage(msg, `Código de la galería: ${code}`);
+        }
       };
 
       msg.appendChild(document.createTextNode(' '));
       msg.appendChild(copyButton);
 
       createForm.reset();
+
       await loadGalleries();
 
     } catch (error) {
       console.error(error);
 
+      // Limpiar archivos subidos si ocurrió un error
       if (uploadedPaths.length) {
         await supabaseClient.storage
           .from('galerias-clientes')
@@ -313,114 +482,133 @@ if (createForm) {
       }
 
       if (galleryId) {
-        await supabaseClient.from('galerias').delete().eq('id', galleryId);
+        await supabaseClient
+          .from('galerias')
+          .delete()
+          .eq('id', galleryId);
       }
 
       if (clientId) {
-        await supabaseClient.from('clientes').delete().eq('id', clientId);
+        await supabaseClient
+          .from('clientes')
+          .delete()
+          .eq('id', clientId);
       }
 
-      showMessage(msg, 'No se pudo completar la galería: ' + error.message);
+      showMessage(
+        msg,
+        'No se pudo completar la galería: ' +
+        (error.message || 'Error desconocido.')
+      );
 
     } finally {
       button.disabled = false;
     }
   });
 
-  // Copiar y eliminar galerías
+  // ==========================================
+  // COPIAR Y ELIMINAR GALERÍAS
+  // ==========================================
+
   host.addEventListener('click', async (e) => {
     const copyButton = e.target.closest('.copy');
 
     if (copyButton) {
-      await navigator.clipboard.writeText(copyButton.dataset.code);
-      copyButton.textContent = '¡Copiado!';
+      try {
+        await navigator.clipboard.writeText(
+          copyButton.dataset.code
+        );
+
+        copyButton.textContent = '¡Copiado!';
+
+      } catch {
+        alert(
+          'No se pudo copiar automáticamente. Código: ' +
+          copyButton.dataset.code
+        );
+      }
+
       return;
     }
 
     const deleteButton = e.target.closest('.delete');
 
-    if (deleteButton) {
-      if (!confirm('¿Seguro que deseas eliminar esta galería y sus fotografías?')) return;
+    if (!deleteButton) return;
 
-      const galleryId = deleteButton.dataset.gallery;
-      const clientId = deleteButton.dataset.client;
+    if (!confirm(
+      '¿Seguro que deseas eliminar esta galería y sus fotografías?'
+    )) {
+      return;
+    }
 
-      const { data: photos, error: readError } = await supabaseClient
+    const galleryId = deleteButton.dataset.gallery;
+    const clientId = deleteButton.dataset.client;
+
+    const { data: photos, error: readError } =
+      await supabaseClient
         .from('fotografias')
         .select('ruta_archivo')
         .eq('galeria_id', galleryId);
 
-      if (readError) {
-        alert('No se pudo consultar la galería.');
+    if (readError) {
+      alert('No se pudo consultar la galería.');
+      return;
+    }
+
+    const paths = (photos || []).map(
+      photo => photo.ruta_archivo
+    );
+
+    // Eliminar fotografías del almacenamiento
+    if (paths.length) {
+      const { error } = await supabaseClient
+        .storage
+        .from('galerias-clientes')
+        .remove(paths);
+
+      if (error) {
+        alert(
+          'No se pudieron eliminar las fotografías del almacenamiento.'
+        );
+
         return;
       }
+    }
 
-      const paths = (photos || []).map(photo => photo.ruta_archivo);
-
-      if (paths.length) {
-        const { error } = await supabaseClient.storage
-          .from('galerias-clientes')
-          .remove(paths);
-
-        if (error) {
-          alert('No se pudieron eliminar las fotografías del almacenamiento.');
-          return;
-        }
-      }
-
-      const { error: galleryError } = await supabaseClient
+    // Eliminar galería
+    const { error: galleryError } =
+      await supabaseClient
         .from('galerias')
         .delete()
         .eq('id', galleryId);
 
-      if (galleryError) {
-        alert('No se pudo eliminar la galería.');
-        return;
-      }
+    if (galleryError) {
+      alert('No se pudo eliminar la galería.');
+      return;
+    }
 
-      const { error: clientError } = await supabaseClient
+    // Eliminar cliente
+    const { error: clientError } =
+      await supabaseClient
         .from('clientes')
         .delete()
         .eq('id', clientId);
 
-      if (clientError) {
-        alert('La galería se eliminó, pero no se pudo eliminar el cliente.');
-        return;
-      }
+    if (clientError) {
+      alert(
+        'La galería se eliminó, pero no se pudo eliminar el cliente.'
+      );
 
-      await loadGalleries();
-    }
-  });
-
-  // Comprobar si ya hay una sesión abierta
-  async function checkSession() {
-    if (!supabaseClient) {
-      showMessage(loginMsg, 'Falta cargar la conexión con Supabase.');
       return;
     }
 
-    const { data } = await supabaseClient.auth.getSession();
-
-    if (data.session) {
-      showPanel(true);
-      await loadGalleries();
-    } else {
-      showPanel(false);
-    }
-  }
-
-  checkSession();
-
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') {
-      showPanel(false);
-    } else if (session) {
-      showPanel(true);
-      loadGalleries();
-    }
+    await loadGalleries();
   });
 
-    // Botón para cerrar sesión del administrador
+  // ==========================================
+  // CERRAR SESIÓN
+  // ==========================================
+
   const logout = document.createElement('button');
 
   logout.type = 'button';
@@ -428,28 +616,139 @@ if (createForm) {
   logout.textContent = 'Cerrar sesión';
   logout.style.marginTop = '20px';
 
-  logout.onclick = async () => {
+  logout.addEventListener('click', async () => {
     logout.disabled = true;
     logout.textContent = 'Cerrando sesión...';
 
-    const { error } = await supabaseClient.auth.signOut();
+    try {
+      const { error } = await supabaseClient.auth.signOut({
+        scope: 'local'
+      });
 
-    if (error) {
-      alert('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+      if (error) throw error;
+
+      currentAdminId = null;
+
+      showPanel(false);
+
+      showMessage(
+        loginMsg,
+        'Has cerrado sesión. Puedes iniciar sesión nuevamente.'
+      );
+
+      loginForm.reset();
+
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        'No se pudo cerrar la sesión. Inténtalo nuevamente.'
+      );
+
+    } finally {
       logout.disabled = false;
       logout.textContent = 'Cerrar sesión';
-      return;
     }
+  });
 
-    showPanel(false);
-    logout.disabled = false;
-    logout.textContent = 'Cerrar sesión';
-  };
-
-  // Colocar el botón dentro del panel de administración
   if (section) {
     section.appendChild(logout);
   }
+
+  // ==========================================
+  // VERIFICAR SESIÓN CON SUPABASE
+  // ==========================================
+
+  async function checkSession() {
+    if (!supabaseClient || checkingSession) return;
+
+    checkingSession = true;
+
+    try {
+      const { data, error } =
+        await supabaseClient.auth.getUser();
+
+      if (error || !data?.user) {
+        currentAdminId = null;
+
+        showPanel(false);
+
+        // Limpiar sesión local inválida
+        await supabaseClient.auth.signOut({
+          scope: 'local'
+        }).catch(() => {});
+
+        showMessage(
+          loginMsg,
+          'Tu sesión ya no es válida. Inicia sesión para continuar.'
+        );
+
+        return;
+      }
+
+      const userId = data.user.id;
+
+      const changedUser = currentAdminId !== userId;
+
+      currentAdminId = userId;
+
+      showPanel(true);
+
+      if (changedUser) {
+        await loadGalleries();
+      }
+
+    } catch (error) {
+      console.error(
+        'No se pudo verificar la sesión:',
+        error
+      );
+
+      showPanel(false);
+
+      showMessage(
+        loginMsg,
+        'No se pudo verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo.'
+      );
+
+    } finally {
+      checkingSession = false;
+    }
+  }
+
+  // Verificar al abrir la página
+  checkSession();
+
+  // Verificar al volver a la pestaña
+  window.addEventListener('focus', checkSession);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      checkSession();
+    }
+  });
+
+  // Verificación periódica
+  window.setInterval(checkSession, 60000);
+
+  // Detectar cambios de autenticación
+  supabaseClient?.auth?.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+      currentAdminId = null;
+
+      showPanel(false);
+
+      showMessage(
+        loginMsg,
+        'Sesión cerrada. Inicia sesión para continuar.'
+      );
+
+    } else if (event === 'SIGNED_IN') {
+      window.setTimeout(checkSession, 0);
+    }
+  });
+}
+
 // ==========================================
 // ACCESO DE CLIENTES
 // ==========================================
@@ -462,51 +761,84 @@ if (accessForm) {
 
     const msg = $('#accessMsg');
     const codeInput = $('#code');
-    const button = accessForm.querySelector('button[type="submit"]');
+
+    const button = accessForm.querySelector(
+      'button[type="submit"]'
+    );
 
     if (!supabaseClient) {
-      showMessage(msg, 'No se pudo conectar con el servidor. Inténtalo más tarde.');
+      showMessage(
+        msg,
+        'No se pudo conectar con el servidor. Inténtalo más tarde.'
+      );
+
       return;
     }
 
     const code = codeInput.value.trim().toUpperCase();
 
     if (!/^RP-[A-HJ-NP-Z2-9]{6}$/.test(code)) {
-      showMessage(msg, 'Escribe un código válido. Ejemplo: RP-7K4M2Q');
+      showMessage(
+        msg,
+        'Escribe un código válido. Ejemplo: RP-7K4M2Q'
+      );
+
       return;
     }
 
     if (button) button.disabled = true;
-    showMessage(msg, 'Buscando tu galería. Espera un momento...');
+
+    showMessage(
+      msg,
+      'Buscando tu galería. Espera un momento...'
+    );
 
     try {
-      const { data, error } = await supabaseClient.functions.invoke(
-        'ver-galeria',
-        {
-          body: { code }
-        }
-      );
+      const { data, error } =
+        await supabaseClient.functions.invoke(
+          'ver-galeria',
+          {
+            body: { code }
+          }
+        );
 
       if (error) {
-        console.error('Error al consultar la galería:', error);
+        console.error(
+          'Error al consultar la galería:',
+          error
+        );
+
         throw new Error(
-          data?.error || 'No se pudo abrir la galería. Comprueba el código e inténtalo nuevamente.'
+          data?.error ||
+          'No se pudo abrir la galería. Comprueba el código e inténtalo nuevamente.'
         );
       }
 
       if (!data || !Array.isArray(data.images)) {
-        throw new Error('El servidor no devolvió una galería válida.');
+        throw new Error(
+          'El servidor no devolvió una galería válida.'
+        );
       }
 
-      sessionStorage.setItem('rp_client_gallery', JSON.stringify(data));
+      sessionStorage.setItem(
+        'rp_client_gallery',
+        JSON.stringify(data)
+      );
 
-      showMessage(msg, '¡Código correcto! Abriendo tu galería...');
+      showMessage(
+        msg,
+        '¡Código correcto! Abriendo tu galería...'
+      );
 
       window.location.href = 'cliente.html';
 
     } catch (error) {
       console.error(error);
-      showMessage(msg, error.message || 'Ocurrió un error. Inténtalo nuevamente.');
+
+      showMessage(
+        msg,
+        error.message || 'Ocurrió un error. Inténtalo nuevamente.'
+      );
 
     } finally {
       if (button) button.disabled = false;
@@ -536,22 +868,39 @@ if (photosHost && !createForm) {
   let gallery = null;
   let currentIndex = 0;
 
+  // Mostrar error de galería
   function showGalleryError(message) {
-    if (title) title.textContent = 'Galería no disponible';
-    if (subtitle) subtitle.textContent = message;
+    if (title) {
+      title.textContent = 'Galería no disponible';
+    }
+
+    if (subtitle) {
+      subtitle.textContent = message;
+    }
+
     photosHost.innerHTML = '';
 
-    if (downloadAll) downloadAll.hidden = true;
+    if (downloadAll) {
+      downloadAll.hidden = true;
+    }
   }
 
+  // Recuperar galería guardada
   try {
-    const saved = sessionStorage.getItem('rp_client_gallery');
+    const saved = sessionStorage.getItem(
+      'rp_client_gallery'
+    );
+
     gallery = saved ? JSON.parse(saved) : null;
-  } catch (error) {
+
+  } catch {
     gallery = null;
   }
 
-  // Preparar animaciones al desplazarse
+  // ==========================================
+  // ANIMACIONES
+  // ==========================================
+
   const revealStyle = document.createElement('style');
 
   revealStyle.textContent = `
@@ -610,9 +959,12 @@ if (photosHost && !createForm) {
 
   document.head.appendChild(revealStyle);
 
-  // Nombre seguro para descargar
+  // ==========================================
+  // DESCARGAR FOTOGRAFÍAS
+  // ==========================================
+
   function cleanFilename(name) {
-    let filename = String(name || 'fotografia')
+    const filename = String(name || 'fotografia')
       .split(/[\\/]/)
       .pop()
       .replace(/[<>:"|?*\u0000-\u001F]/g, '_')
@@ -621,38 +973,57 @@ if (photosHost && !createForm) {
     return filename || 'fotografia';
   }
 
-  // Descargar una fotografía realmente
   async function downloadPhoto(photo) {
     const response = await fetch(photo.url);
 
     if (!response.ok) {
-      throw new Error('No se pudo obtener la fotografía.');
+      throw new Error(
+        'No se pudo obtener la fotografía.'
+      );
     }
 
     const blob = await response.blob();
+
     const objectUrl = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
+
     link.href = objectUrl;
     link.download = cleanFilename(photo.name);
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
 
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 3000);
+    window.setTimeout(() => {
+      URL.revokeObjectURL(objectUrl);
+    }, 3000);
   }
 
-  // Abrir fotografía ampliada
+  // ==========================================
+  // VISUALIZADOR DE FOTOGRAFÍAS
+  // ==========================================
+
   function openLightbox(index) {
-    if (!gallery || !gallery.images.length || !lightbox) return;
+    if (
+      !gallery ||
+      !gallery.images.length ||
+      !lightbox ||
+      !lightboxImage
+    ) {
+      return;
+    }
 
     currentIndex = index;
 
     const photo = gallery.images[currentIndex];
 
     lightboxImage.src = photo.url;
-    lightboxImage.alt = photo.name || 'Fotografía';
+
+    lightboxImage.alt =
+      photo.name || 'Fotografía';
 
     if (lightboxCounter) {
       lightboxCounter.textContent =
@@ -660,28 +1031,38 @@ if (photosHost && !createForm) {
     }
 
     if (lightboxPrev) {
-      lightboxPrev.hidden = gallery.images.length <= 1;
+      lightboxPrev.hidden =
+        gallery.images.length <= 1;
     }
 
     if (lightboxNext) {
-      lightboxNext.hidden = gallery.images.length <= 1;
+      lightboxNext.hidden =
+        gallery.images.length <= 1;
     }
 
     lightbox.classList.add('open');
-    lightbox.setAttribute('aria-hidden', 'false');
+
+    lightbox.setAttribute(
+      'aria-hidden',
+      'false'
+    );
+
     document.body.style.overflow = 'hidden';
   }
 
-  // Cerrar fotografía ampliada
   function closeLightbox() {
     if (!lightbox) return;
 
     lightbox.classList.remove('open');
-    lightbox.setAttribute('aria-hidden', 'true');
+
+    lightbox.setAttribute(
+      'aria-hidden',
+      'true'
+    );
+
     document.body.style.overflow = '';
   }
 
-  // Fotografía anterior
   function previousPhoto() {
     if (!gallery || gallery.images.length <= 1) return;
 
@@ -692,27 +1073,36 @@ if (photosHost && !createForm) {
     openLightbox(currentIndex);
   }
 
-  // Fotografía siguiente
   function nextPhoto() {
     if (!gallery || gallery.images.length <= 1) return;
 
     currentIndex =
-      (currentIndex + 1) % gallery.images.length;
+      (currentIndex + 1) %
+      gallery.images.length;
 
     openLightbox(currentIndex);
   }
 
-  // Eventos de la ventana ampliada
+  // Eventos del visualizador
   if (lightboxClose) {
-    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxClose.addEventListener(
+      'click',
+      closeLightbox
+    );
   }
 
   if (lightboxPrev) {
-    lightboxPrev.addEventListener('click', previousPhoto);
+    lightboxPrev.addEventListener(
+      'click',
+      previousPhoto
+    );
   }
 
   if (lightboxNext) {
-    lightboxNext.addEventListener('click', nextPhoto);
+    lightboxNext.addEventListener(
+      'click',
+      nextPhoto
+    );
   }
 
   if (lightbox) {
@@ -724,35 +1114,60 @@ if (photosHost && !createForm) {
   }
 
   document.addEventListener('keydown', (event) => {
-    if (!lightbox || !lightbox.classList.contains('open')) return;
+    if (!lightbox?.classList.contains('open')) return;
 
-    if (event.key === 'Escape') closeLightbox();
-    if (event.key === 'ArrowLeft') previousPhoto();
-    if (event.key === 'ArrowRight') nextPhoto();
+    if (event.key === 'Escape') {
+      closeLightbox();
+    }
+
+    if (event.key === 'ArrowLeft') {
+      previousPhoto();
+    }
+
+    if (event.key === 'ArrowRight') {
+      nextPhoto();
+    }
   });
 
-  // Descargar desde la fotografía ampliada
+  // Descargar desde el visualizador
   if (lightboxDownload) {
-    lightboxDownload.addEventListener('click', async () => {
-      const photo = gallery?.images?.[currentIndex];
-      if (!photo) return;
+    lightboxDownload.addEventListener(
+      'click',
+      async () => {
+        const photo = gallery?.images?.[currentIndex];
 
-      lightboxDownload.disabled = true;
-      lightboxDownload.textContent = 'Descargando...';
+        if (!photo) return;
 
-      try {
-        await downloadPhoto(photo);
-        lightboxDownload.textContent = 'Descargar fotografía';
-      } catch (error) {
-        alert('No se pudo descargar la fotografía. Inténtalo nuevamente.');
-        lightboxDownload.textContent = 'Descargar fotografía';
-      } finally {
-        lightboxDownload.disabled = false;
+        lightboxDownload.disabled = true;
+
+        lightboxDownload.textContent =
+          'Descargando...';
+
+        try {
+          await downloadPhoto(photo);
+
+          lightboxDownload.textContent =
+            'Descargar fotografía';
+
+        } catch {
+          alert(
+            'No se pudo descargar la fotografía. Inténtalo nuevamente.'
+          );
+
+          lightboxDownload.textContent =
+            'Descargar fotografía';
+
+        } finally {
+          lightboxDownload.disabled = false;
+        }
       }
-    });
+    );
   }
 
-  // Comprobar que existe una galería
+  // ==========================================
+  // MOSTRAR GALERÍA
+  // ==========================================
+
   if (!gallery || !Array.isArray(gallery.images)) {
     showGalleryError(
       'Vuelve a la página de acceso e introduce tu código.'
@@ -760,7 +1175,8 @@ if (photosHost && !createForm) {
 
   } else {
     if (title) {
-      title.textContent = gallery.name || 'Tu galería privada';
+      title.textContent =
+        gallery.name || 'Tu galería privada';
     }
 
     if (subtitle) {
@@ -772,16 +1188,21 @@ if (photosHost && !createForm) {
       photosHost.innerHTML =
         '<div class="empty">Todavía no hay fotografías en esta galería.</div>';
 
-      if (downloadAll) downloadAll.hidden = true;
+      if (downloadAll) {
+        downloadAll.hidden = true;
+      }
 
     } else {
       photosHost.innerHTML = '';
 
+      // Crear tarjetas de fotografías
       gallery.images.forEach((photo, index) => {
         const card = document.createElement('div');
+
         card.className = 'photo-card';
 
         const image = document.createElement('img');
+
         image.src = photo.url;
         image.alt = `Fotografía ${index + 1}`;
         image.loading = 'lazy';
@@ -790,89 +1211,133 @@ if (photosHost && !createForm) {
           openLightbox(index);
         });
 
-        // Botón para descargar individualmente
-        const downloadButton = document.createElement('button');
+        // Botón individual de descarga
+        const downloadButton =
+          document.createElement('button');
+
         downloadButton.type = 'button';
-        downloadButton.className = 'btn alt photo-download';
-        downloadButton.textContent = 'Descargar fotografía';
 
-        downloadButton.addEventListener('click', async (event) => {
-          event.stopPropagation();
+        downloadButton.className =
+          'btn alt photo-download';
 
-          downloadButton.disabled = true;
-          downloadButton.textContent = 'Descargando...';
+        downloadButton.textContent =
+          'Descargar fotografía';
 
-          try {
-            await downloadPhoto(photo);
-            downloadButton.textContent = 'Descargar fotografía';
-          } catch (error) {
-            alert('No se pudo descargar esta fotografía. Inténtalo nuevamente.');
-            downloadButton.textContent = 'Descargar fotografía';
-          } finally {
-            downloadButton.disabled = false;
+        downloadButton.addEventListener(
+          'click',
+          async (event) => {
+            event.stopPropagation();
+
+            downloadButton.disabled = true;
+
+            downloadButton.textContent =
+              'Descargando...';
+
+            try {
+              await downloadPhoto(photo);
+
+              downloadButton.textContent =
+                'Descargar fotografía';
+
+            } catch {
+              alert(
+                'No se pudo descargar esta fotografía. Inténtalo nuevamente.'
+              );
+
+              downloadButton.textContent =
+                'Descargar fotografía';
+
+            } finally {
+              downloadButton.disabled = false;
+            }
           }
-        });
+        );
 
         card.appendChild(image);
         card.appendChild(downloadButton);
+
         photosHost.appendChild(card);
       });
 
-      // Animación cuando las fotografías aparecen al desplazarse
-      const cards = photosHost.querySelectorAll('.photo-card');
+      // Animar fotografías al aparecer
+      const cards =
+        photosHost.querySelectorAll('.photo-card');
 
       if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, {
-          threshold: 0.12
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+
+        cards.forEach(card => {
+          observer.observe(card);
         });
 
-        cards.forEach((card) => observer.observe(card));
-
       } else {
-        cards.forEach((card) => card.classList.add('visible'));
+        cards.forEach(card => {
+          card.classList.add('visible');
+        });
       }
 
-      // Descargar todas las fotografías
+      // ==========================================
+      // DESCARGAR TODAS LAS FOTOGRAFÍAS
+      // ==========================================
+
       if (downloadAll) {
         downloadAll.hidden = false;
 
-        downloadAll.addEventListener('click', async () => {
-          downloadAll.disabled = true;
+        downloadAll.addEventListener(
+          'click',
+          async () => {
+            downloadAll.disabled = true;
 
-          try {
-            for (let i = 0; i < gallery.images.length; i++) {
+            try {
+              for (
+                let i = 0;
+                i < gallery.images.length;
+                i++
+              ) {
+                downloadAll.textContent =
+                  `Descargando ${i + 1} de ${gallery.images.length}...`;
+
+                await downloadPhoto(
+                  gallery.images[i]
+                );
+
+                await new Promise(resolve => {
+                  window.setTimeout(resolve, 500);
+                });
+              }
+
               downloadAll.textContent =
-                `Descargando ${i + 1} de ${gallery.images.length}...`;
+                '¡Descargas preparadas!';
 
-              await downloadPhoto(gallery.images[i]);
+              window.setTimeout(() => {
+                downloadAll.textContent =
+                  'Descargar todas las fotos';
+              }, 2500);
 
-              await new Promise(resolve => setTimeout(resolve, 500));
+            } catch {
+              alert(
+                'Una fotografía no pudo descargarse. Puedes intentar descargarla individualmente.'
+              );
+
+              downloadAll.textContent =
+                'Descargar todas las fotos';
+
+            } finally {
+              downloadAll.disabled = false;
             }
-
-            downloadAll.textContent = '¡Descargas preparadas!';
-
-            setTimeout(() => {
-              downloadAll.textContent = 'Descargar todas las fotos';
-            }, 2500);
-
-          } catch (error) {
-            alert(
-              'Una fotografía no pudo descargarse. Puedes intentar descargarla individualmente.'
-            );
-
-            downloadAll.textContent = 'Descargar todas las fotos';
-
-          } finally {
-            downloadAll.disabled = false;
           }
-        });
+        );
       }
     }
   }
