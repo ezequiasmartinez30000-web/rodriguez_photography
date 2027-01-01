@@ -779,3 +779,126 @@ button:disabled {
   }
 }
 
+/* =========================================
+   AJUSTES FINALES — RODRÍGUEZ PHOTOGRAPHY
+   Animaciones suaves y elegantes
+========================================= */
+
+/* LOGO PEQUEÑO: SIEMPRE FIJO */
+.brand img {
+  animation: none !important;
+  transform: none !important;
+  transition: box-shadow .35s ease;
+}
+
+.brand:hover img {
+  box-shadow: 0 0 25px rgba(216, 189, 139, .22);
+}
+
+/* LOGO CENTRAL: FLOTACIÓN DISCRETA */
+@keyframes logoFloatSoft {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.hero .logo {
+  animation: logoFloatSoft 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ENTRADAS MÁS SUAVES */
+.fade {
+  transform: translateY(12px);
+  transition:
+    opacity 1s ease,
+    transform 1s cubic-bezier(.22, .61, .36, 1);
+}
+
+.fade.show {
+  transform: translateY(0);
+}
+
+/* BOTONES SIN REBOTES */
+.btn {
+  transition:
+    transform .35s ease,
+    box-shadow .35s ease,
+    background .35s ease,
+    border-color .35s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  animation: none;
+  transform: scale(.98);
+}
+
+/* PANELES MÁS ELEGANTES */
+.panel {
+  transition:
+    border-color .4s ease,
+    box-shadow .4s ease;
+}
+
+.panel:hover {
+  border-color: rgba(216, 189, 139, .32);
+}
+
+/* CONTACTO */
+#contacto {
+  scroll-margin-top: 30px;
+}
+
+#contacto .btn {
+  margin-top: 8px;
+}
+
+/* ANIMACIONES DE GALERÍA */
+.tile img,
+.photo img {
+  transition:
+    transform .7s cubic-bezier(.2, .7, .2, 1),
+    filter .5s ease;
+}
+
+/* TELÉFONOS */
+@media (max-width: 520px) {
+
+  /* Cuatro accesos distribuidos en dos filas */
+  .nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Mantener flotando el logo central */
+  .hero .logo {
+    animation: logoFloatSoft 6s ease-in-out infinite;
+  }
+
+  /* Logo superior fijo */
+  .brand img {
+    animation: none !important;
+  }
+}
+
+/* RESPETAR PREFERENCIAS DE MOVIMIENTO */
+@media (prefers-reduced-motion: reduce) {
+  .hero .logo,
+  .brand img {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .fade {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
