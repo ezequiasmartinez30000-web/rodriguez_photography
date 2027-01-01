@@ -1285,6 +1285,7 @@ if (photosHost && !createForm) {
   }
 }
 
+
 // ==========================================
 // GALERÍA PÚBLICA DE RODRÍGUEZ PHOTOGRAPHY
 // ==========================================
@@ -1301,15 +1302,20 @@ if (publicGrid) {
   const publicLightboxCounter = $('#publicLightboxCounter');
 
   let publicCurrentIndex = 0;
+  let touchStartX = 0;
+  let touchStartY = 0;
 
-  // Crear ruta de la fotografía.
-  // Las imágenes se encuentran dentro de "fotos-publicas".
+  // ==========================================
+  // DIRECCIÓN DE LAS FOTOGRAFÍAS
+  // ==========================================
 
   function getPublicPhotoUrl(filename) {
     return 'fotos-publicas/' + encodeURIComponent(filename);
   }
 
-  // Abrir fotografía grande.
+  // ==========================================
+  // ABRIR VISUALIZADOR
+  // ==========================================
 
   function openPublicLightbox(index) {
     if (
@@ -1325,7 +1331,9 @@ if (publicGrid) {
     const photo = PUBLIC_PHOTOS[publicCurrentIndex];
 
     publicLightboxImage.src = getPublicPhotoUrl(photo.file);
-    publicLightboxImage.alt = photo.title || 'Fotografía de Rodríguez Photography';
+
+    publicLightboxImage.alt =
+      photo.title || 'Fotografía de Rodríguez Photography';
 
     if (publicLightboxCaption) {
       publicLightboxCaption.textContent = photo.title || '';
@@ -1347,25 +1355,34 @@ if (publicGrid) {
     publicLightbox.classList.add('open');
     publicLightbox.setAttribute('aria-hidden', 'false');
 
-    document.body.style.overflow = 'hidden';
+    document.body.classList.add('lightbox-open');
+
+    publicLightbox.focus({
+      preventScroll: true
+    });
   }
 
-  // Cerrar visualizador público.
+  // ==========================================
+  // CERRAR VISUALIZADOR
+  // ==========================================
 
   function closePublicLightbox() {
     if (!publicLightbox) return;
 
     publicLightbox.classList.remove('open');
+
     publicLightbox.setAttribute('aria-hidden', 'true');
 
-    if (publicLightboxImage) {
-      publicLightboxImage.src = '';
-    }
+    document.body.classList.remove('lightbox-open');
 
-    document.body.style.overflow = '';
+    if (publicLightboxImage) {
+      publicLightboxImage.removeAttribute('src');
+    }
   }
 
-  // Fotografía anterior.
+  // ==========================================
+  // FOTOGRAFÍA ANTERIOR
+  // ==========================================
 
   function previousPublicPhoto() {
     if (PUBLIC_PHOTOS.length <= 1) return;
@@ -1377,7 +1394,9 @@ if (publicGrid) {
     openPublicLightbox(publicCurrentIndex);
   }
 
-  // Fotografía siguiente.
+  // ==========================================
+  // FOTOGRAFÍA SIGUIENTE
+  // ==========================================
 
   function nextPublicPhoto() {
     if (PUBLIC_PHOTOS.length <= 1) return;
@@ -1388,7 +1407,9 @@ if (publicGrid) {
     openPublicLightbox(publicCurrentIndex);
   }
 
-  // Eventos del visualizador.
+  // ==========================================
+  // BOTONES DEL VISUALIZADOR
+  // ==========================================
 
   publicLightboxClose?.addEventListener(
     'click',
@@ -1405,16 +1426,22 @@ if (publicGrid) {
     nextPublicPhoto
   );
 
+  // Cerrar al pulsar fuera de la fotografía.
+
   publicLightbox?.addEventListener('click', (event) => {
     if (event.target === publicLightbox) {
       closePublicLightbox();
     }
   });
 
-  // Teclado: Escape, flecha izquierda y flecha derecha.
+  // ==========================================
+  // CONTROL CON TECLADO
+  // ==========================================
 
   document.addEventListener('keydown', (event) => {
-    if (!publicLightbox?.classList.contains('open')) return;
+    if (!publicLightbox?.classList.contains('open')) {
+      return;
+    }
 
     if (event.key === 'Escape') {
       closePublicLightbox();
@@ -1430,6 +1457,50 @@ if (publicGrid) {
   });
 
   // ==========================================
+  // DESLIZAR CON EL DEDO EN TELÉFONOS
+  // ==========================================
+
+  publicLightbox?.addEventListener('touchstart', (event) => {
+    if (!publicLightbox.classList.contains('open')) {
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+
+  }, { passive: true });
+
+  publicLightbox?.addEventListener('touchend', (event) => {
+    if (!publicLightbox.classList.contains('open')) {
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+
+    const differenceX = touch.clientX - touchStartX;
+    const differenceY = touch.clientY - touchStartY;
+
+    // Ignorar movimientos demasiado pequeños
+    // y movimientos principalmente verticales.
+
+    if (
+      Math.abs(differenceX) < 55 ||
+      Math.abs(differenceX) < Math.abs(differenceY) * 1.2
+    ) {
+      return;
+    }
+
+    if (differenceX < 0) {
+      nextPublicPhoto();
+    } else {
+      previousPublicPhoto();
+    }
+
+  }, { passive: true });
+
+  // ==========================================
   // MOSTRAR FOTOGRAFÍAS PÚBLICAS
   // ==========================================
 
@@ -1440,10 +1511,12 @@ if (publicGrid) {
       const empty = document.createElement('div');
 
       empty.className = 'public-empty';
+
       empty.textContent =
         'Próximamente encontrarás aquí una selección de nuestros mejores trabajos.';
 
       publicGrid.appendChild(empty);
+
       return;
     }
 
@@ -1452,6 +1525,7 @@ if (publicGrid) {
 
       card.type = 'button';
       card.className = 'public-photo';
+
       card.setAttribute(
         'aria-label',
         'Ver fotografía ' + (photo.title || (index + 1))
@@ -1460,8 +1534,11 @@ if (publicGrid) {
       const image = document.createElement('img');
 
       image.src = getPublicPhotoUrl(photo.file);
-      image.alt = photo.title || 'Fotografía de Rodríguez Photography';
-      image.loading = 'lazy';
+
+      image.alt =
+        photo.title || 'Fotografía de Rodríguez Photography';
+
+      image.loading = index < 4 ? 'eager' : 'lazy';
       image.decoding = 'async';
 
       const caption = document.createElement('span');
@@ -1475,9 +1552,13 @@ if (publicGrid) {
         card.appendChild(caption);
       }
 
+      // Abrir fotografía al tocarla o pulsarla.
+
       card.addEventListener('click', () => {
         openPublicLightbox(index);
       });
+
+      // Avisar si una imagen no carga.
 
       image.addEventListener('error', () => {
         card.classList.add('photo-error');
@@ -1486,6 +1567,7 @@ if (publicGrid) {
 
         if (!caption.textContent) {
           caption.textContent = 'No se pudo cargar la fotografía';
+
           card.appendChild(caption);
         }
       });
