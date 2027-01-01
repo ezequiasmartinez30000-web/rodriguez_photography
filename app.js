@@ -509,6 +509,17 @@ if (photosHost && !createForm) {
   const subtitle = $('#clientSub');
   const downloadAll = $('#downloadAll');
 
+  const lightbox = $('#lightbox');
+  const lightboxImage = $('#lightboxImage');
+  const lightboxClose = $('#lightboxClose');
+  const lightboxPrev = $('#lightboxPrev');
+  const lightboxNext = $('#lightboxNext');
+  const lightboxCounter = $('#lightboxCounter');
+  const lightboxDownload = $('#lightboxDownload');
+
+  let gallery = null;
+  let currentIndex = 0;
+
   function showGalleryError(message) {
     if (title) title.textContent = 'Galería no disponible';
     if (subtitle) subtitle.textContent = message;
@@ -517,8 +528,6 @@ if (photosHost && !createForm) {
     if (downloadAll) downloadAll.hidden = true;
   }
 
-  let gallery;
-
   try {
     const saved = sessionStorage.getItem('rp_client_gallery');
     gallery = saved ? JSON.parse(saved) : null;
@@ -526,10 +535,217 @@ if (photosHost && !createForm) {
     gallery = null;
   }
 
+  // Preparar animaciones al desplazarse
+  const revealStyle = document.createElement('style');
+
+  revealStyle.textContent = `
+    .photo-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+
+    .photo-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      display: block;
+      transition: transform .5s ease;
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.045);
+    }
+
+    .photo-download {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: calc(100% - 24px);
+      z-index: 2;
+      background: rgba(0, 0, 0, .8);
+      color: white;
+      border: 1px solid rgba(255,255,255,.35);
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .photo-card {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .photo-card img {
+        transition: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(revealStyle);
+
+  // Nombre seguro para descargar
+  function cleanFilename(name) {
+    let filename = String(name || 'fotografia')
+      .split(/[\\/]/)
+      .pop()
+      .replace(/[<>:"|?*\u0000-\u001F]/g, '_')
+      .trim();
+
+    return filename || 'fotografia';
+  }
+
+  // Descargar una fotografía realmente
+  async function downloadPhoto(photo) {
+    const response = await fetch(photo.url);
+
+    if (!response.ok) {
+      throw new Error('No se pudo obtener la fotografía.');
+    }
+
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = cleanFilename(photo.name);
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 3000);
+  }
+
+  // Abrir fotografía ampliada
+  function openLightbox(index) {
+    if (!gallery || !gallery.images.length || !lightbox) return;
+
+    currentIndex = index;
+
+    const photo = gallery.images[currentIndex];
+
+    lightboxImage.src = photo.url;
+    lightboxImage.alt = photo.name || 'Fotografía';
+
+    if (lightboxCounter) {
+      lightboxCounter.textContent =
+        `${currentIndex + 1} / ${gallery.images.length}`;
+    }
+
+    if (lightboxPrev) {
+      lightboxPrev.hidden = gallery.images.length <= 1;
+    }
+
+    if (lightboxNext) {
+      lightboxNext.hidden = gallery.images.length <= 1;
+    }
+
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  // Cerrar fotografía ampliada
+  function closeLightbox() {
+    if (!lightbox) return;
+
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // Fotografía anterior
+  function previousPhoto() {
+    if (!gallery || gallery.images.length <= 1) return;
+
+    currentIndex =
+      (currentIndex - 1 + gallery.images.length) %
+      gallery.images.length;
+
+    openLightbox(currentIndex);
+  }
+
+  // Fotografía siguiente
+  function nextPhoto() {
+    if (!gallery || gallery.images.length <= 1) return;
+
+    currentIndex =
+      (currentIndex + 1) % gallery.images.length;
+
+    openLightbox(currentIndex);
+  }
+
+  // Eventos de la ventana ampliada
+  if (lightboxClose) {
+    lightboxClose.addEventListener('click', closeLightbox);
+  }
+
+  if (lightboxPrev) {
+    lightboxPrev.addEventListener('click', previousPhoto);
+  }
+
+  if (lightboxNext) {
+    lightboxNext.addEventListener('click', nextPhoto);
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (!lightbox || !lightbox.classList.contains('open')) return;
+
+    if (event.key === 'Escape') closeLightbox();
+    if (event.key === 'ArrowLeft') previousPhoto();
+    if (event.key === 'ArrowRight') nextPhoto();
+  });
+
+  // Descargar desde la fotografía ampliada
+  if (lightboxDownload) {
+    lightboxDownload.addEventListener('click', async () => {
+      const photo = gallery?.images?.[currentIndex];
+      if (!photo) return;
+
+      lightboxDownload.disabled = true;
+      lightboxDownload.textContent = 'Descargando...';
+
+      try {
+        await downloadPhoto(photo);
+        lightboxDownload.textContent = 'Descargar fotografía';
+      } catch (error) {
+        alert('No se pudo descargar la fotografía. Inténtalo nuevamente.');
+        lightboxDownload.textContent = 'Descargar fotografía';
+      } finally {
+        lightboxDownload.disabled = false;
+      }
+    });
+  }
+
+  // Comprobar que existe una galería
   if (!gallery || !Array.isArray(gallery.images)) {
-    showGalleryError('Vuelve a la página de acceso e introduce tu código.');
+    showGalleryError(
+      'Vuelve a la página de acceso e introduce tu código.'
+    );
+
   } else {
-    if (title) title.textContent = gallery.name || 'Tu galería privada';
+    if (title) {
+      title.textContent = gallery.name || 'Tu galería privada';
+    }
 
     if (subtitle) {
       subtitle.textContent =
@@ -544,48 +760,68 @@ if (photosHost && !createForm) {
 
     } else {
       photosHost.innerHTML = '';
-      photosHost.style.display = 'grid';
-      photosHost.style.gridTemplateColumns =
-        'repeat(auto-fill, minmax(220px, 1fr))';
-      photosHost.style.gap = '18px';
 
       gallery.images.forEach((photo, index) => {
         const card = document.createElement('div');
-        card.className = 'client-photo';
-        card.style.overflow = 'hidden';
-        card.style.borderRadius = '12px';
+        card.className = 'photo-card';
 
         const image = document.createElement('img');
         image.src = photo.url;
-        image.alt = photo.name || `Fotografía ${index + 1}`;
+        image.alt = `Fotografía ${index + 1}`;
         image.loading = 'lazy';
-        image.style.width = '100%';
-        image.style.height = '230px';
-        image.style.objectFit = 'cover';
-        image.style.display = 'block';
 
-        const info = document.createElement('div');
-        info.style.padding = '12px';
+        image.addEventListener('click', () => {
+          openLightbox(index);
+        });
 
-        const filename = document.createElement('p');
-        filename.textContent = photo.name || `Fotografía ${index + 1}`;
-        filename.style.overflowWrap = 'anywhere';
+        // Botón para descargar individualmente
+        const downloadButton = document.createElement('button');
+        downloadButton.type = 'button';
+        downloadButton.className = 'btn alt photo-download';
+        downloadButton.textContent = 'Descargar fotografía';
 
-        const download = document.createElement('a');
-        download.href = photo.url;
-        download.target = '_blank';
-        download.rel = 'noopener';
-        download.className = 'btn alt';
-        download.textContent = 'Descargar fotografía';
-        download.style.display = 'inline-block';
-        download.style.textDecoration = 'none';
+        downloadButton.addEventListener('click', async (event) => {
+          event.stopPropagation();
 
-        info.appendChild(filename);
-        info.appendChild(download);
+          downloadButton.disabled = true;
+          downloadButton.textContent = 'Descargando...';
+
+          try {
+            await downloadPhoto(photo);
+            downloadButton.textContent = 'Descargar fotografía';
+          } catch (error) {
+            alert('No se pudo descargar esta fotografía. Inténtalo nuevamente.');
+            downloadButton.textContent = 'Descargar fotografía';
+          } finally {
+            downloadButton.disabled = false;
+          }
+        });
+
         card.appendChild(image);
-        card.appendChild(info);
+        card.appendChild(downloadButton);
         photosHost.appendChild(card);
       });
+
+      // Animación cuando las fotografías aparecen al desplazarse
+      const cards = photosHost.querySelectorAll('.photo-card');
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.12
+        });
+
+        cards.forEach((card) => observer.observe(card));
+
+      } else {
+        cards.forEach((card) => card.classList.add('visible'));
+      }
 
       // Descargar todas las fotografías
       if (downloadAll) {
@@ -593,24 +829,32 @@ if (photosHost && !createForm) {
 
         downloadAll.addEventListener('click', async () => {
           downloadAll.disabled = true;
-          downloadAll.textContent = 'Preparando descargas...';
 
           try {
-            for (const photo of gallery.images) {
-              const link = document.createElement('a');
-              link.href = photo.url;
-              link.target = '_blank';
-              link.rel = 'noopener';
-              link.download = photo.name || 'fotografia';
-              document.body.appendChild(link);
-              link.click();
-              link.remove();
+            for (let i = 0; i < gallery.images.length; i++) {
+              downloadAll.textContent =
+                `Descargando ${i + 1} de ${gallery.images.length}...`;
 
-              await new Promise(resolve => setTimeout(resolve, 700));
+              await downloadPhoto(gallery.images[i]);
+
+              await new Promise(resolve => setTimeout(resolve, 500));
             }
+
+            downloadAll.textContent = '¡Descargas preparadas!';
+
+            setTimeout(() => {
+              downloadAll.textContent = 'Descargar todas las fotos';
+            }, 2500);
+
+          } catch (error) {
+            alert(
+              'Una fotografía no pudo descargarse. Puedes intentar descargarla individualmente.'
+            );
+
+            downloadAll.textContent = 'Descargar todas las fotos';
+
           } finally {
             downloadAll.disabled = false;
-            downloadAll.textContent = 'Descargar todas las fotos';
           }
         });
       }
