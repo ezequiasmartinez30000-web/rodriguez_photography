@@ -43,6 +43,10 @@ const PUBLIC_PHOTOS = [
   { file: '2.webp', title: 'Fotografía 2' },
   { file: '3.jpg', title: 'Fotografía 3' },
   { file: '4.png', title: 'Fotografía 4' },
+  { file: '5.png', title: 'Fotografía 5' },
+  { file: '6.png', title: 'Fotografía 6' },
+  { file: '7.png', title: 'Fotografía 7' },
+  { file: '8.png', title: 'Fotografía 8' },
 ];
 
 // ==========================================
