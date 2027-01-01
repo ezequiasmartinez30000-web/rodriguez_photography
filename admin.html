@@ -1,14 +1,40 @@
-
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090909">
+  <meta name="description" content="Panel de administración de Rodríguez Photography.">
+  <link rel="icon" type="image/webp" href="logo1.webp">
+
   <title>Administrador | Rodríguez Photography</title>
   <link rel="stylesheet" href="styles.css">
 
   <style>
+    .instagram-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin-left: auto;
+      margin-right: 15px;
+      color: #d8bd8b;
+      transition: color .25s ease, transform .25s ease;
+      flex-shrink: 0;
+    }
+
+    .instagram-top:hover {
+      color: #eddbb8;
+      transform: translateY(-2px);
+    }
+
+    .instagram-top svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
     .admin-header {
       margin: 25px 0 30px;
     }
@@ -147,6 +173,29 @@
         <span>RODRÍGUEZ PHOTOGRAPHY</span>
       </a>
 
+      <a
+        class="instagram-top"
+        href="https://www.instagram.com/rodriguez_photography19/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram de Rodríguez Photography"
+        title="Síguenos en Instagram"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+
       <nav class="nav" aria-label="Navegación principal">
         <a href="index.html">Inicio</a>
         <a href="galeria.html">Galería</a>
@@ -254,4 +303,3 @@
 
 </body>
 </html>
-
