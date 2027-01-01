@@ -8,6 +8,211 @@
   <meta name="description" content="Rodríguez Photography. Fotografía profesional, historias, emociones y recuerdos inolvidables.">
   <title>Rodríguez Photography</title>
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* =================================
+       ANIMACIONES DE PRESENTACIÓN
+    ================================= */
+
+    .hero {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero .logo {
+      opacity: 0;
+      animation: logoEntrance 1.2s cubic-bezier(.2,.7,.3,1) .15s forwards;
+      filter: drop-shadow(0 0 0 rgba(216,189,139,0));
+    }
+
+    @keyframes logoEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(.82) translateY(20px);
+        filter: drop-shadow(0 0 0 rgba(216,189,139,0));
+      }
+      70% {
+        filter: drop-shadow(0 0 22px rgba(216,189,139,.2));
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: drop-shadow(0 0 12px rgba(216,189,139,.1));
+      }
+    }
+
+    .hero .eyebrow {
+      animation: textEntrance .9s ease both;
+      animation-delay: .55s;
+    }
+
+    .hero h1 {
+      opacity: 0;
+      animation: titleEntrance 1.1s cubic-bezier(.2,.7,.3,1) .75s forwards;
+    }
+
+    .hero .desc {
+      opacity: 0;
+      animation: textEntrance 1s ease 1.15s forwards;
+    }
+
+    .hero .actions {
+      opacity: 0;
+      animation: textEntrance .9s ease 1.4s forwards;
+    }
+
+    .hero-whatsapp {
+      opacity: 0;
+      animation: textEntrance .9s ease 1.65s forwards;
+    }
+
+    @keyframes titleEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(35px);
+        letter-spacing: .12em;
+        filter: blur(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: normal;
+        filter: blur(0);
+      }
+    }
+
+    @keyframes textEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* BRILLO DEL LOGO DEL MENÚ */
+
+    .brand img {
+      transition: transform .4s ease, filter .4s ease;
+    }
+
+    .brand:hover img {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 9px rgba(216,189,139,.35));
+    }
+
+    /* BOTONES */
+
+    .hero .actions .btn {
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .hero .actions .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(216,189,139,.15);
+    }
+
+    /* WHATSAPP */
+
+    .hero-whatsapp {
+      margin-top: 24px;
+    }
+
+    .hero-whatsapp a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #eddbb8;
+      font-size: 13px;
+      transition: color .25s ease, transform .25s ease;
+    }
+
+    .hero-whatsapp a:hover {
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .whatsapp-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 29px;
+      height: 29px;
+      border: 1px solid rgba(216,189,139,.4);
+      border-radius: 50%;
+      font-size: 17px;
+    }
+
+    /* INSTAGRAM */
+
+    .instagram-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #eddbb8;
+      text-decoration: none;
+      font-size: 13px;
+      margin-top: 18px;
+      transition: color .25s ease, transform .25s ease;
+    }
+
+    .instagram-link:hover {
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .instagram-icon {
+      width: 23px;
+      height: 23px;
+      flex-shrink: 0;
+      transition: transform .3s ease;
+    }
+
+    .instagram-link:hover .instagram-icon {
+      transform: rotate(-8deg) scale(1.12);
+    }
+
+    .contact-social {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 22px;
+    }
+
+    /* ANIMACIÓN DE SECCIONES */
+
+    .panel.fade {
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    /* ACCESIBILIDAD */
+
+    @media(prefers-reduced-motion:reduce) {
+      .hero .logo,
+      .hero .eyebrow,
+      .hero h1,
+      .hero .desc,
+      .hero .actions,
+      .hero-whatsapp {
+        animation: none;
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+
+      .brand img,
+      .instagram-icon,
+      .instagram-link,
+      .hero .actions .btn {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -15,17 +220,20 @@
 
   <!-- MENÚ SUPERIOR -->
   <div class="top">
+
     <a class="brand" href="index.html">
-      <img src="logo1.webp" alt="Logo">
+      <img src="logo1.webp" alt="Logo Rodríguez Photography">
       <span>RODRÍGUEZ PHOTOGRAPHY</span>
     </a>
 
-    <nav class="nav">
+    <nav class="nav" aria-label="Navegación principal">
+      <a href="index.html" aria-current="page">Inicio</a>
       <a href="galeria.html">Galería</a>
       <a href="acceso.html">Mi galería</a>
       <a href="admin.html">Administrador</a>
       <a href="#contacto">Contacto</a>
     </nav>
+
   </div>
 
   <!-- PRESENTACIÓN PRINCIPAL -->
@@ -54,6 +262,7 @@
     </p>
 
     <div class="actions">
+
       <a class="btn" href="galeria.html">
         Explorar galería
       </a>
@@ -61,10 +270,12 @@
       <a class="btn alt" href="acceso.html">
         Acceder a mis fotos
       </a>
+
     </div>
 
-    <!-- BOTÓN DE WHATSAPP -->
+    <!-- WHATSAPP -->
     <div class="hero-whatsapp">
+
       <a
         href="https://wa.me/18296187235?text=Hola%20Yodery%2C%20vengo%20de%20Rodr%C3%ADguez%20Photography%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20sus%20servicios."
         target="_blank"
@@ -73,6 +284,7 @@
         <span class="whatsapp-icon">☏</span>
         Contactar por WhatsApp
       </a>
+
     </div>
 
   </header>
@@ -127,14 +339,47 @@
         +1 (829) 618-7235
       </p>
 
-      <a
-        class="btn"
-        href="https://wa.me/18296187235?text=Hola%20Yodery%2C%20vengo%20de%20Rodr%C3%ADguez%20Photography%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20sus%20servicios."
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Conversar por WhatsApp ↗
-      </a>
+      <div class="contact-social">
+
+        <a
+          class="btn"
+          href="https://wa.me/18296187235?text=Hola%20Yodery%2C%20vengo%20de%20Rodr%C3%ADguez%20Photography%20y%20me%20gustar%C3%ADa%20informaci%C3%B3n%20sobre%20sus%20servicios."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Conversar por WhatsApp ↗
+        </a>
+
+        <!-- INSTAGRAM -->
+        <a
+          class="instagram-link"
+          href="https://www.instagram.com/rodriguez_photography19/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Visitar Instagram de Rodríguez Photography"
+        >
+
+          <svg class="instagram-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.8" r=".8"
+              fill="currentColor" stroke="none"/>
+
+          </svg>
+
+          Instagram · @rodriguez_photography19
+
+        </a>
+
+      </div>
 
     </div>
 
@@ -142,8 +387,41 @@
 
   <!-- PIE DE PÁGINA -->
   <footer class="footer">
+
     © <span class="year"></span>
     RODRÍGUEZ PHOTOGRAPHY · CADA INSTANTE CUENTA.
+
+    <div style="margin-top:12px">
+
+      <a
+        class="instagram-link"
+        href="https://www.instagram.com/rodriguez_photography19/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+
+        <svg class="instagram-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.8" r=".8"
+            fill="currentColor" stroke="none"/>
+
+        </svg>
+
+        Síguenos en Instagram
+
+      </a>
+
+    </div>
+
   </footer>
 
 </main>
@@ -151,4 +429,3 @@
 <script src="app.js"></script>
 </body>
 </html>
-
