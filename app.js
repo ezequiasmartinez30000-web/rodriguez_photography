@@ -420,20 +420,36 @@ if (createForm) {
     }
   });
 
+    // Botón para cerrar sesión del administrador
   const logout = document.createElement('button');
+
   logout.type = 'button';
   logout.className = 'btn alt';
   logout.textContent = 'Cerrar sesión';
-  logout.style.marginTop = '15px';
+  logout.style.marginTop = '20px';
 
   logout.onclick = async () => {
-    await supabaseClient.auth.signOut();
+    logout.disabled = true;
+    logout.textContent = 'Cerrando sesión...';
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+      logout.disabled = false;
+      logout.textContent = 'Cerrar sesión';
+      return;
+    }
+
     showPanel(false);
+    logout.disabled = false;
+    logout.textContent = 'Cerrar sesión';
   };
 
-  loginBox.appendChild(logout);
-}
-
+  // Colocar el botón dentro del panel de administración
+  if (section) {
+    section.appendChild(logout);
+  }
 // ==========================================
 // ACCESO DE CLIENTES
 // ==========================================
